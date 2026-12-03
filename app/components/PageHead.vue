@@ -1,6 +1,6 @@
 <template>
   <!-- İtilen sayfaların başlığı: geri + büyük başlık. -->
-  <StackLayout padding="20 16 0 16">
+  <StackLayout padding="6 16 0 16">
     <StackLayout orientation="horizontal" @tap="$navigateBack()" padding="10 8 10 0" horizontalAlignment="left">
       <Icon name="left" :size="20" class="acct" />
       <Label text="Geri" class="acct w5" marginLeft="2" />

@@ -3,7 +3,7 @@
     <StackLayout class="pb">
       <!-- Petekli başlık: cankovan HomeHeader.kt'den, selamlama "Hoş geldiniz, <ad>". -->
       <GridLayout class="kovan" rows="auto, auto">
-        <StackLayout row="0" padding="32 12 22 20">
+        <StackLayout row="0" padding="14 12 22 20">
           <GridLayout columns="52, *, 48" verticalAlignment="center">
             <GridLayout col="0" width="52" height="52" borderRadius="26" backgroundColor="#ffffff">
               <Image src="~/images/cankaya_logo.png" width="44" height="44" />
@@ -70,7 +70,7 @@
         </template>
 
         <template v-if="nextExam">
-          <Label text="Yaklaşan sınav" class="h2" />
+          <GridLayout columns="*, auto" class="h2"><Label col="0" text="Yaklaşan sınav" class="h2" margin="0" /><Label col="1" text="Tümü" class="more" @tap="toExams" /></GridLayout>
           <GridLayout class="card" columns="*, auto">
             <StackLayout col="0">
               <Label :text="courseName(nextExam.course_code)" class="t" textWrap="true" />
@@ -89,9 +89,10 @@
           </GridLayout>
         </template>
 
-        <GridLayout columns="*, auto" class="h2">
+        <GridLayout columns="auto, *, auto" class="h2">
           <Label col="0" text="Yemekhane Menüsü" class="h2" margin="0" />
-          <Label col="1" text="Örnek menü" class="tag" />
+          <Label col="1" text="Örnek menü" class="tag" horizontalAlignment="left" marginLeft="8" />
+          <Label col="2" text="Tümü" class="more" @tap="go(Stub, { title: 'Yemekhane menüsü' })" />
         </GridLayout>
         <StackLayout class="list">
           <template v-for="(m, i) in MENU" :key="i">
@@ -106,7 +107,7 @@
           </template>
         </StackLayout>
 
-        <Label text="Akademik Takvim" class="h2" />
+        <GridLayout columns="*, auto" class="h2"><Label col="0" text="Akademik Takvim" class="h2" margin="0" /><Label col="1" text="Tümü" class="more" @tap="go(Calendar)" /></GridLayout>
         <StackLayout class="list">
           <GridLayout v-for="(it, i) in cal" :key="it.name + it.start" columns="56, *" class="row" :class="{ last: i === cal.length - 1 }">
             <Label col="0" :text="dShort(it.start)" class="time num" />
@@ -117,7 +118,7 @@
           </GridLayout>
         </StackLayout>
 
-        <Label text="Duyurular" class="h2" />
+        <GridLayout columns="*, auto" class="h2"><Label col="0" text="Duyurular" class="h2" margin="0" /><Label col="1" text="Tümü" class="more" @tap="go(Announcements)" /></GridLayout>
         <StackLayout class="list">
           <StackLayout v-for="(a, i) in state.announcements.slice(0, 3)" :key="i" class="row" :class="{ last: i === 2 }">
             <Label :text="a.subject" class="t" textWrap="true" />
@@ -134,6 +135,13 @@ import { computed } from 'nativescript-vue';
 import { state, blocks, bStart, bEnd, courseName } from '../lib/data';
 import { GUN, AY, fmt, slot, place, rel, dLong, dShort, today, examType, courseColors } from '../lib/format';
 import { dark } from '../lib/theme';
+import { $navigateTo } from 'nativescript-vue';
+import { ui } from '../lib/nav';
+import Stub from './pages/Stub.vue';
+import Calendar from './pages/Calendar.vue';
+import Announcements from './pages/Announcements.vue';
+const go = (c: any, props?: any) => $navigateTo(c, { props });
+const toExams = () => { ui.progSeg = 'sinav'; ui.tab = 'prog'; };
 
 // Yemekhane Excel'indeki biçim: ad + kalori, Salatabar ayrı grup. Kaynak bağlanana kadar örnek.
 const MENU: [string | null, string | number][] = [[null, 'Ana menü'], ['Mercimek çorba', 136], ['Kıymalı patates oturtma', 371], ['Şehriye pilav', 270], [null, 'Salatabar'], ['Ege salata', 105], ['Supangle', 247]];
@@ -167,4 +175,5 @@ const cal = computed(() => (state.calendar.semesters.find((x: any) => x.current)
 <style scoped>
 .gutter { padding: 16 16 0 16; }
 .pb { padding-bottom: 24; }
+.more { font-size: 14; font-family: "Onest-Medium"; color: var(--acc-text); padding: 6 0 6 12; }
 </style>

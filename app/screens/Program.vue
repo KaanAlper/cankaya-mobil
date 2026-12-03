@@ -59,9 +59,9 @@ import { state, blocks, courseName } from '../lib/data';
 import { GUNK, slot, place, today, courseColors } from '../lib/format';
 import { dark } from '../lib/theme';
 import { slideIn } from '../lib/slide';
-import { openCourse } from '../lib/nav';
+import { openCourse, ui } from '../lib/nav';
 
-const seg = ref('ders');
+const seg = computed({ get: () => ui.progSeg, set: v => (ui.progSeg = v) });
 const pane = ref<any>(null);
 const tl = ref<any>(null);
 const anim = (r: any, dir: number) => slideIn(r?.nativeView, dir);

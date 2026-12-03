@@ -1,6 +1,6 @@
 // Sekmeler arası gezinme: Program'da bir derse dokununca Notlar'da o ders açılır.
 import { reactive } from 'nativescript-vue';
-export const ui = reactive({ tab: 'today', notesSeg: 'donem', openCourse: '' as string, sheet: null as null | { kind: string; props?: any }, toast: '' });
+export const ui = reactive({ tab: 'today', progSeg: 'ders', notesSeg: 'donem', openCourse: '' as string, sheet: null as null | { kind: string; props?: any }, toast: '' });
 let toastTimer: any;
 export function toast(msg: string) { ui.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => (ui.toast = ''), 2600); }
 let sheetBack: null | (() => void) = null;

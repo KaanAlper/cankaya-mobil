@@ -1,15 +1,15 @@
 <template>
   <Page actionBarHidden="true">
-    <GridLayout rows="auto, *">
-      <!-- Arama: bina, derslik ya da hoca. -->
-      <GridLayout row="0" columns="auto, *, auto" class="sbar" margin="24 16 8 16">
+    <GridLayout>
+      <MapLibreView @mapReady="onReady" />
+      <!-- Arama: bina, derslik ya da hoca (haritanın üstünde yüzer). -->
+      <GridLayout columns="auto, *, auto" class="sbar" margin="10 16 8 16" verticalAlignment="top">
         <Icon col="0" name="left" :size="20" class="acct" @tap="$navigateBack()" padding="0 10 0 4" />
         <TextField ref="tf" col="1" v-model="q" hint="Bina, derslik ya da hoca ara" class="sin" returnKeyType="search" autocorrect="false" />
         <Icon v-if="q" col="2" name="x" :size="18" class="faint" @tap="clear" padding="0 6" />
       </GridLayout>
 
-      <GridLayout row="1">
-        <MapLibreView @mapReady="onReady" />
+      <GridLayout marginTop="72">
         <!-- Sonuç listesi -->
         <ScrollView v-if="q.trim() && results.length" verticalAlignment="top" class="results" margin="0 16">
           <StackLayout>
@@ -24,9 +24,9 @@
 
         <!-- Hoca kartı ve haftalık program -->
         <GridLayout v-if="person" rows="*, auto">
-          <StackLayout row="0" rowSpan="2" backgroundColor="#59000000" @tap="person = null" />
-          <GridLayout row="1" class="sheet" rows="auto, *" @loaded="slideUp">
-            <StackLayout row="0" @tap="person = null" padding="10 0 12 0"><StackLayout class="grab" /></StackLayout>
+          <StackLayout ref="scrim" row="0" rowSpan="2" backgroundColor="#59000000" @tap="dismiss" />
+          <GridLayout ref="sheetV" row="1" class="sheet" rows="auto, *" @loaded="e => sheetIn(e.object)">
+            <StackLayout row="0" @pan="e => sheetPan(e, sheetV?.nativeView, scrim?.nativeView, closePerson)" @tap="dismiss" padding="12 0 14 0"><StackLayout class="grab" /></StackLayout>
             <ScrollView row="1">
               <StackLayout padding="0 16 24 16">
                 <Label :text="person.name" class="h1" fontSize="22" textWrap="true" />
@@ -110,29 +110,35 @@ const results = computed(() => {
   return out.slice(0, 40);
 });
 
+// Bina türü → işaret rengi (adından).
+function kind(t: string) {
+  return /Kütüphane/.test(t) ? '#2f80ed' : /Spor/.test(t) ? '#d64545' : /Yurd/.test(t) ? '#f07c2a' : /Kongre/.test(t) ? '#e07a2e' : /Ortak Alan/.test(t) ? '#1fa37a' : '#2c3e8f';
+}
+const points = { type: 'FeatureCollection', features: campus.buildings.features.filter((f: any) => f.properties.title).map((f: any) => ({ type: 'Feature', properties: { title: f.properties.title, color: kind(`${f.properties.title} ${f.properties.name}`) }, geometry: { type: 'Point', coordinates: [f.properties.cx, f.properties.cy] } })) };
 function style() {
   const D = dark.value;
-  const C = D ? { bg: '#141a22', grass: '#1d2b23', forest: '#1a2a20', parking: '#23272e', pitch: '#1f3328', road: '#3a4250', foot: '#2f3640', bld: '#2b3442', bldLine: '#3c4758', text: '#e6e9ee', halo: '#141a22' }
-              : { bg: '#eef0ec', grass: '#d8e8cf', forest: '#c9dfc0', parking: '#e2e2e2', pitch: '#cfe5c6', road: '#ffffff', foot: '#d6d6d6', bld: '#d4d0c8', bldLine: '#b9b4aa', text: '#2b2b2b', halo: '#ffffff' };
-  const acc = '#FFC20E';
+  const C = D ? { bg: '#1c2f43', area: '#22384d', grass: '#213d43', road: '#5c6168', casing: '#33383e', foot: '#8a95a3', bld: '#7d90a6', text: '#f2f4f7', halo: '#1c2f43' }
+              : { bg: '#e8edf2', area: '#dde5ec', grass: '#d3e3d6', road: '#ffffff', casing: '#c3cbd3', foot: '#9aa5b1', bld: '#b7c3cf', text: '#1d2733', halo: '#e8edf2' };
   return JSON.stringify({
     version: 8, glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
-    sources: { areas: { type: 'geojson', data: campus.areas }, paths: { type: 'geojson', data: campus.paths }, bld: { type: 'geojson', data: campus.buildings } },
+    sources: { areas: { type: 'geojson', data: campus.areas }, paths: { type: 'geojson', data: campus.paths }, bld: { type: 'geojson', data: campus.buildings }, pts: { type: 'geojson', data: points } },
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': C.bg } },
-      { id: 'areas', type: 'fill', source: 'areas', paint: { 'fill-color': ['match', ['get', 'kind'], 'grass', C.grass, 'forest', C.forest, 'parking', C.parking, 'pitch', C.pitch, 'sport', C.pitch, C.grass] } },
-      { id: 'foot', type: 'line', source: 'paths', filter: ['==', ['get', 'kind'], 'foot'], paint: { 'line-color': C.foot, 'line-width': 1.5, 'line-dasharray': [2, 1.5] } },
-      { id: 'road', type: 'line', source: 'paths', filter: ['==', ['get', 'kind'], 'road'], paint: { 'line-color': C.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 2, 19, 10] }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
-      { id: 'bld', type: 'fill', source: 'bld', paint: { 'fill-color': C.bld, 'fill-outline-color': C.bldLine } },
-      { id: 'sel', type: 'fill', source: 'bld', filter: ['==', ['get', 'title'], sel || '__yok__'], paint: { 'fill-color': acc, 'fill-opacity': 0.85 } },
-      { id: 'label', type: 'symbol', source: 'bld', filter: ['!=', ['get', 'title'], ''], layout: { 'text-field': ['get', 'title'], 'text-font': ['Open Sans Semibold'], 'text-size': 12, 'text-max-width': 8 }, paint: { 'text-color': C.text, 'text-halo-color': C.halo, 'text-halo-width': 1.5 } },
+      { id: 'areas', type: 'fill', source: 'areas', paint: { 'fill-color': ['match', ['get', 'kind'], 'grass', C.grass, 'forest', C.grass, C.area] } },
+      { id: 'foot', type: 'line', source: 'paths', filter: ['==', ['get', 'kind'], 'foot'], paint: { 'line-color': C.foot, 'line-width': 1, 'line-dasharray': [1.5, 1.5] } },
+      { id: 'casing', type: 'line', source: 'paths', filter: ['==', ['get', 'kind'], 'road'], paint: { 'line-color': C.casing, 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 4, 19, 16] }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
+      { id: 'road', type: 'line', source: 'paths', filter: ['==', ['get', 'kind'], 'road'], paint: { 'line-color': C.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 2.5, 19, 12] }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
+      { id: 'bld', type: 'fill', source: 'bld', paint: { 'fill-color': C.bld, 'fill-opacity': D ? 0.45 : 0.8 } },
+      { id: 'sel', type: 'fill', source: 'bld', filter: ['==', ['get', 'title'], sel || '__yok__'], paint: { 'fill-color': '#FFC20E', 'fill-opacity': 0.85 } },
+      { id: 'dot', type: 'circle', source: 'pts', paint: { 'circle-radius': 8, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } },
+      { id: 'label', type: 'symbol', source: 'pts', layout: { 'text-field': ['get', 'title'], 'text-font': ['Open Sans Semibold'], 'text-size': 13, 'text-anchor': 'left', 'text-offset': [1.1, 0], 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': C.text, 'text-halo-color': C.halo, 'text-halo-width': 1.5 } },
     ],
   });
 }
 
 function fit() {
   const [w, s, e, n] = campus.bounds;
-  map?.setVisibleCoordinateBounds(new LatLngBounds(new LatLng(s, w), new LatLng(n, e)), 40, false);
+  map?.setVisibleCoordinateBounds(new LatLngBounds(new LatLng(s, w), new LatLng(n, e)), { top: 90, left: 16, bottom: 16, right: 16 } as any, false);
 }
 function onReady(args: any) { map = args.object.getMap(); map.setStyle(style()); setTimeout(fit, 300); }
 
@@ -151,15 +157,17 @@ async function pick(r: any) {
   if (r.room) { const b = buildingByCode(bcode(r.room)); if (b) focusBuilding(b.title, b.cx, b.cy); return; }
   if (r.person) {
     const b = buildingByCode(bcode(r.person.office)); if (b) focusBuilding(b.title, b.cx, b.cy);
-    person.value = r.person; backOff?.(); backOff = onBack(() => (person.value = null));
+    person.value = r.person; backOff?.(); backOff = onBack(() => dismiss());
     loadProgram(r.person.prog);
   }
 }
 function clear() { q.value = ''; }
 onUnmounted(() => backOff?.());
 
-import { Screen } from '@nativescript/core';
-function slideUp(e: any) { const v = e.object; v.translateY = Screen.mainScreen.heightDIPs; v.animate({ translate: { x: 0, y: 0 }, duration: 260, curve: 'easeOut' }); }
+import { sheetIn, sheetOut, sheetPan } from '../../lib/sheet';
+const sheetV = ref<any>(null), scrim = ref<any>(null);
+const closePerson = () => { person.value = null; backOff?.(); backOff = null; };
+const dismiss = () => sheetOut(sheetV.value?.nativeView, scrim.value?.nativeView, closePerson);
 
 // Haftalık program: okulun sitesindeki tablo (table-ders) canlı okunur, günlere göre gruplanır.
 const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
@@ -198,7 +206,7 @@ async function loadProgram(url: string) {
 </script>
 
 <style scoped>
-.sbar { background-color: var(--surface); border-radius: 24; border-width: 1; border-color: var(--edge); padding: 4 8; height: 52; }
+.sbar { background-color: var(--surface); border-radius: 26; padding: 4 8; height: 52; box-shadow: 0 2 8 rgba(0,0,0,0.25); }
 .sin { border-width: 0; background-color: transparent; font-size: 16; color: var(--fg); placeholder-color: var(--faint); }
 .results { background-color: var(--surface); border-radius: 14; border-width: 1; border-color: var(--edge); padding: 0 14; max-height: 60%; }
 .acct { color: var(--acc-text); }

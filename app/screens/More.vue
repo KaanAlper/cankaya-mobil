@@ -30,6 +30,7 @@ import CampusMap from './pages/CampusMap.vue';
 import Login from './Login.vue';
 import { signOut } from '../lib/auth';
 import { clearCache } from '../lib/data';
+import { clearMailCreds } from '../lib/mail';
 
 type Item = [string, any?];
 const GROUPS: [string, Item[]][] = [
@@ -44,7 +45,7 @@ const GROUPS: [string, Item[]][] = [
 const go = (it: Item) => $navigateTo(it[1] || Stub, { props: it[1] ? {} : { title: it[0] } });
 async function logout() {
   if (!(await Dialogs.confirm({ title: 'Çıkış yap', message: 'Oturumun kapatılsın mı?', okButtonText: 'Çıkış yap', cancelButtonText: 'Vazgeç' }))) return;
-  signOut(); clearCache();
+  signOut(); clearCache(); clearMailCreds();
   $navigateTo(Login, { clearHistory: true, animated: false });
 }
 </script>

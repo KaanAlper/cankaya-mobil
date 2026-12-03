@@ -1,0 +1,147 @@
+<template>
+  <GridLayout>
+    <GridLayout rows="auto, auto, *">
+      <GridLayout row="0" columns="auto, *" padding="16 16 0 6">
+        <Icon col="0" name="menu" :size="24" @tap="drawer = true" padding="10" />
+        <StackLayout col="1" verticalAlignment="center">
+          <Label :text="FOLDER_NAMES[mail.folder] || mail.folder" class="h1" />
+          <Label v-if="cur && cur.unread" :text="`${cur.unread} okunmamış`" class="s num" />
+        </StackLayout>
+      </GridLayout>
+      <GridLayout row="1" columns="auto, *, auto" class="search" margin="14 16 6 16">
+        <Icon col="0" name="search" :size="18" class="faint" marginRight="8" />
+        <TextField col="1" v-model="q" hint="Gönderen ya da konu ara" class="sin" />
+        <Icon col="2" name="filter" :size="18" :class="onlyUnread || onlyFlagged || onlyAtt ? 'acct' : 'faint'" @tap="filterOpen = !filterOpen" padding="6" />
+      </GridLayout>
+      <ScrollView row="2">
+        <StackLayout padding="0 16 96 16">
+          <!-- Filtre: tür -->
+          <GridLayout v-if="filterOpen" columns="*, *, *" marginBottom="6">
+            <Label v-for="(f, i) in FILTERS" :key="f[0]" :col="i" :text="f[1]" class="fchip" :class="{ on: flt[f[0]] }" @tap="flt[f[0]] = !flt[f[0]]" :marginRight="i < 2 ? 6 : 0" />
+          </GridLayout>
+
+          <StackLayout v-if="!hasCreds" class="card" marginTop="10">
+            <Label text="Posta için şifre gerekli" class="t" />
+            <Label text="Okul postası (IMAP) şifreyle çalışır. Şifren telefonda şifreli olarak saklanır ve yalnız student.cankaya.edu.tr'ye gönderilir." class="s" textWrap="true" marginTop="4" />
+            <TextField v-model="pass" hint="Öğrenci Bilgi Sistemi şifren" secure="true" class="field" marginTop="12" />
+            <GridLayout class="btn" marginTop="12" @tap="connect"><Label text="Postayı bağla" class="btnt" /></GridLayout>
+          </StackLayout>
+          <ActivityIndicator v-else-if="mail.loading && !mail.items.length" busy="true" marginTop="40" />
+          <Label v-else-if="mail.error" :text="`Posta yüklenemedi: ${mail.error}`" class="card muted" textWrap="true" marginTop="10" @tap="loadFolder()" />
+          <template v-else>
+            <StackLayout v-for="g in groups" :key="g.day">
+              <Label :text="g.day" class="h2" margin="16 2 8 2" />
+              <StackLayout class="list">
+                <GridLayout v-for="(m, i) in g.items" :key="m.uid" columns="*, auto" class="row" :class="{ last: i === g.items.length - 1 }" @tap="open(m)">
+                  <StackLayout col="0">
+                    <Label :text="outgoing ? 'Kime: ' + (m.to.name || m.to.email) : (m.from.name || m.from.email)" :class="m.unread && !outgoing ? 'w7' : 'w5'" class="t" textWrap="false" />
+                    <GridLayout columns="auto, *, auto">
+                      <Icon v-if="m.att" col="0" name="clip" :size="13" class="faint" marginRight="4" />
+                      <Label col="1" :text="m.subject || '(Konu yok)'" class="s" :class="{ unr: m.unread && !outgoing }" textWrap="false" />
+                      <Icon v-if="m.flagged" col="2" name="star" :size="14" class="acct" marginLeft="6" />
+                    </GridLayout>
+                  </StackLayout>
+                  <Label col="1" :text="hhmm(m.date)" class="s num" :class="{ acct: m.unread && !outgoing, w6: m.unread && !outgoing }" verticalAlignment="top" marginLeft="10" />
+                </GridLayout>
+              </StackLayout>
+            </StackLayout>
+            <Label v-if="!groups.length" :text="q || anyFilter ? 'Aramanla ya da filtreyle eşleşen ileti yok.' : 'Bu klasör boş.'" class="card muted" marginTop="12" />
+          </template>
+        </StackLayout>
+      </ScrollView>
+    </GridLayout>
+
+    <GridLayout v-if="hasCreds" class="fab" horizontalAlignment="right" verticalAlignment="bottom" columns="auto, auto" @tap="compose()">
+      <Icon col="0" name="pen" :size="18" class="acci" /><Label col="1" text="Yeni ileti" class="w6 acci" marginLeft="8" />
+    </GridLayout>
+
+    <!-- Soldan açılan klasör menüsü -->
+    <GridLayout v-if="drawer" columns="*">
+      <StackLayout backgroundColor="#73000000" @tap="drawer = false" />
+      <StackLayout class="drawer" horizontalAlignment="left" @loaded="slideFromLeft">
+        <GridLayout columns="40, *" padding="16 8 6 8">
+          <GridLayout col="0" width="36" height="36" borderRadius="18" backgroundColor="#ffffff"><Image src="~/images/cankaya_logo.png" width="32" height="32" /></GridLayout>
+          <Label col="1" text="Çankaya Üniversitesi" class="w7" fontSize="16" marginLeft="10" verticalAlignment="center" />
+        </GridLayout>
+        <StackLayout class="dsep" />
+        <GridLayout v-for="f in folderList" :key="f.path" columns="32, *, auto" class="fold" :class="{ on: mail.folder === f.path }" @tap="pickFolder(f.path)">
+          <Icon col="0" :name="FICON[f.path] || 'inbox'" :size="19" />
+          <Label col="1" :text="FOLDER_NAMES[f.path] || f.path" class="w5" />
+          <Label col="2" :text="String(f.unread || f.total)" class="s num" />
+        </GridLayout>
+        <StackLayout class="dsep" />
+        <GridLayout columns="32, *" class="fold" @tap="openSettings"><Icon col="0" name="settings" :size="19" /><Label col="1" text="Ayarlar" class="w5" /></GridLayout>
+      </StackLayout>
+    </GridLayout>
+  </GridLayout>
+</template>
+
+<script setup lang="ts">
+import { ref, reactive, computed, onMounted, $navigateTo } from 'nativescript-vue';
+import Icon from '../components/Icon.vue';
+import { mail, loadFolder, FOLDER_NAMES, hasMailCreds, saveMailCreds } from '../lib/mail';
+import { state } from '../lib/data';
+import { AY, GUN } from '../lib/format';
+import { onBack } from '../lib/nav';
+import Message from './pages/Message.vue';
+import Compose from './pages/Compose.vue';
+import Settings from './pages/Settings.vue';
+
+const FICON: Record<string, string> = { INBOX: 'inbox', Starred: 'star', Sent: 'send', Drafts: 'draft', Archive: 'archive', Trash: 'trash' };
+const FILTERS: [string, string][] = [['unread', 'Okunmamış'], ['flagged', 'Yıldızlı'], ['att', 'Ekli']];
+const q = ref(''), pass = ref(''), drawer = ref(false), filterOpen = ref(false);
+const flt = reactive<Record<string, boolean>>({ unread: false, flagged: false, att: false });
+const onlyUnread = computed(() => flt.unread), onlyFlagged = computed(() => flt.flagged), onlyAtt = computed(() => flt.att);
+const anyFilter = computed(() => flt.unread || flt.flagged || flt.att);
+const hasCreds = ref(hasMailCreds());
+const cur = computed(() => mail.folders.find(f => f.path === mail.folder));
+const outgoing = computed(() => mail.folder === 'Sent' || mail.folder === 'Drafts');
+const folderList = computed(() => mail.folders.length ? mail.folders : Object.keys(FOLDER_NAMES).map(p => ({ path: p, total: 0, unread: 0 })));
+
+const hhmm = (t: number) => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const dayLabel = (t: number) => {
+  const d = new Date(t), n = new Date(); const diff = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 864e5);
+  return diff === 0 ? 'Bugün' : diff === 1 ? 'Dün' : `${d.getDate()} ${AY[d.getMonth()]}${d.getFullYear() !== n.getFullYear() ? ' ' + d.getFullYear() : ''}`;
+};
+const norm = (s: string) => (s || '').toLocaleLowerCase('tr');
+const groups = computed(() => {
+  const t = norm(q.value.trim()); const out: { day: string; items: any[] }[] = [];
+  for (const m of mail.items) {
+    if (t && !norm(`${m.from.name} ${m.from.email} ${m.to.name} ${m.to.email} ${m.subject}`).includes(t)) continue;
+    if (flt.unread && !m.unread) continue; if (flt.flagged && !m.flagged) continue; if (flt.att && !m.att) continue;
+    const day = dayLabel(m.date); let g = out[out.length - 1]; if (!g || g.day !== day) out.push((g = { day, items: [] }));
+    g.items.push(m);
+  }
+  return out;
+});
+
+async function connect() {
+  if (!pass.value) return;
+  saveMailCreds(state.summary.profile.ogrenci_no, pass.value); pass.value = ''; hasCreds.value = true; await loadFolder('INBOX');
+}
+let backOff: any = null;
+function slideFromLeft(e: any) { const v = e.object; v.translateX = -340; v.animate({ translate: { x: 0, y: 0 }, duration: 240, curve: 'easeOut' }); backOff = onBack(() => (drawer.value = false)); }
+function pickFolder(p: string) { drawer.value = false; backOff?.(); loadFolder(p); }
+function openSettings() { drawer.value = false; backOff?.(); $navigateTo(Settings); }
+function open(m: any) { m.unread = false; $navigateTo(Message, { props: { folder: m.folder || mail.folder, uid: m.uid, summary: m } }); }
+function compose(pre: any = {}) { $navigateTo(Compose, { props: pre }); }
+onMounted(() => { if (hasCreds.value) loadFolder('INBOX'); });
+</script>
+
+<style scoped>
+.search { background-color: var(--sunken); border-radius: 12; padding: 0 8 0 12; height: 46; }
+.sin { border-width: 0; background-color: transparent; color: var(--fg); placeholder-color: var(--faint); font-size: 15; }
+.unr { color: var(--fg); font-family: "Onest-Medium"; }
+.acct { color: var(--acc-text); }
+.acci { color: var(--acc-ink); }
+.fchip { text-align: center; padding: 8 0; border-radius: 10; border-width: 1; border-color: var(--line); color: var(--muted); font-size: 13; background-color: var(--surface); }
+.fchip.on { background-color: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-family: "Onest-SemiBold"; }
+.fab { background-color: var(--acc); border-radius: 16; padding: 14 18; margin: 0 16 16 0; box-shadow: 0 2 8 rgba(0,0,0,0.25); }
+.drawer { background-color: var(--bg); width: 300; padding: 0 12 16 12; }
+.dsep { border-top-width: 1; border-color: var(--line); margin: 12 4; }
+.fold { padding: 12; border-radius: 10; }
+.fold.on { background-color: var(--sunken); }
+.field { font-size: 16; padding: 12 14; border-width: 1; border-color: var(--line); border-radius: 12; background-color: var(--surface); color: var(--fg); }
+.btn { background-color: var(--acc); border-radius: 14; height: 50; }
+.btnt { font-family: "Onest-SemiBold"; font-size: 16; color: var(--acc-ink); text-align: center; vertical-align: center; }
+</style>

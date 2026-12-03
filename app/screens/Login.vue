@@ -2,7 +2,7 @@
   <Page actionBarHidden="true">
     <ScrollView>
       <StackLayout>
-        <StackLayout class="kovan" padding="40 20 28 20">
+        <StackLayout class="kovan" padding="20 20 28 20">
           <GridLayout columns="64, *">
             <GridLayout col="0" width="64" height="64" borderRadius="32" backgroundColor="#ffffff">
               <Image src="~/images/cankaya_logo.png" width="54" height="54" />
@@ -27,7 +27,7 @@
             <Label v-if="!busy" text="Giriş yap" class="btnt" />
             <ActivityIndicator v-else busy="true" color="#111111" height="24" />
           </GridLayout>
-          <Label text="Şifre yalnız okulun giriş sunucusuna gönderilir, telefonda saklanmaz." class="s" textWrap="true" marginTop="18" textAlignment="center" />
+          <Label text="Şifren okulun sunucularına gönderilir. Posta için telefonda şifreli olarak saklanır; çıkış yapınca silinir." class="s" textWrap="true" marginTop="18" textAlignment="center" />
         </StackLayout>
       </StackLayout>
     </ScrollView>
@@ -37,6 +37,7 @@
 <script setup lang="ts">
 import { ref, $navigateTo } from 'nativescript-vue';
 import { passwordLogin } from '../lib/auth';
+import { saveMailCreds } from '../lib/mail';
 import { refreshAll } from '../lib/data';
 import Main from './Main.vue';
 import { Dialogs } from '@nativescript/core';
@@ -58,6 +59,8 @@ async function go() {
   busy.value = true;
   try {
     await passwordLogin(username.value.trim(), password.value);
+    // Posta (IMAP/SMTP) şifreyle çalışır: şifre yalnız bunun için şifreli depoda tutulur.
+    saveMailCreds(username.value.trim(), password.value);
     password.value = '';
     await refreshAll().catch(() => {});
     // İlk girişten sonra bir kez sorulur; cevap Ayarlar > Güvenlik'ten değiştirilebilir.
