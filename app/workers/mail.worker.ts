@@ -4,6 +4,9 @@ import '@nativescript/core/globals';
 declare const javax: any, java: any, com: any;
 
 const HOST = 'student.cankaya.edu.tr';
+// Java dizileri JS dizisi değildir (filter/map yok): önce çevrilir. Java'ya giden dizi de türüyle oluşturulur.
+const jsArr = (j: any) => { const o: any[] = []; if (j) for (let i = 0; i < j.length; i++) o.push(j[i]); return o; };
+const msgArr = (m: any) => { const a = (Array as any).create('javax.mail.Message', 1); a[0] = m; return a; };
 let session: any = null, store: any = null, creds: { user: string; pass: string } | null = null;
 
 function getSession() {
@@ -57,7 +60,7 @@ function bodyText(part: any): string {
 const handlers: Record<string, (a: any) => any> = {
   login(a) { creds = { user: a.user, pass: a.pass }; store = null; getStore(); return true; },
   folders() {
-    return getStore().getDefaultFolder().list('*').filter((f: any) => (f.getType() & javax.mail.Folder.HOLDS_MESSAGES) !== 0)
+    return jsArr(getStore().getDefaultFolder().list('*')).filter((f: any) => (f.getType() & javax.mail.Folder.HOLDS_MESSAGES) !== 0)
       .map((f: any) => ({ path: f.getFullName(), total: f.getMessageCount(), unread: f.getUnreadMessageCount() }));
   },
   list(a) {
@@ -100,7 +103,7 @@ const handlers: Record<string, (a: any) => any> = {
     try {
       const m = f.getMessageByUID(a.uid); let target = getStore().getFolder(a.target);
       if (!target.exists()) target.create(javax.mail.Folder.HOLDS_MESSAGES);
-      f.moveMessages([m], target); return true;
+      f.moveMessages(msgArr(m), target); return true;
     } finally { f.close(true); }
   },
   send(a) {
@@ -112,7 +115,7 @@ const handlers: Record<string, (a: any) => any> = {
     const t = s.getTransport('smtps'); t.connect(HOST, 465, creds!.user, creds!.pass);
     try { t.sendMessage(msg, msg.getAllRecipients()); } finally { t.close(); }
     // Gönderilenin kopyası Sent'e: webmail'de de görünsün.
-    try { const sent = openFolder('Sent', true); msg.setFlag(javax.mail.Flags.Flag.SEEN, true); sent.appendMessages([msg]); sent.close(false); } catch (e) {}
+    try { const sent = openFolder('Sent', true); msg.setFlag(javax.mail.Flags.Flag.SEEN, true); sent.appendMessages(msgArr(msg)); sent.close(false); } catch (e) {}
     return true;
   },
   saveDraft(a) {
@@ -120,7 +123,7 @@ const handlers: Record<string, (a: any) => any> = {
     msg.setFrom(new javax.mail.internet.InternetAddress(`${creds!.user}@student.cankaya.edu.tr`));
     if (a.to && a.to.trim()) msg.setRecipients(javax.mail.Message.RecipientType.TO, javax.mail.internet.InternetAddress.parse(a.to.replace(/;/g, ','), false));
     msg.setSubject(a.subject || '', 'UTF-8'); msg.setText(a.body || '', 'UTF-8'); msg.setFlag(javax.mail.Flags.Flag.DRAFT, true);
-    const d = openFolder('Drafts', true); try { d.appendMessages([msg]); } finally { d.close(false); }
+    const d = openFolder('Drafts', true); try { d.appendMessages(msgArr(msg)); } finally { d.close(false); }
     return true;
   },
 };

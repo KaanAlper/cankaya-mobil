@@ -17,7 +17,8 @@ function place(animate = true) {
   const grid = t.parent; const n = props.options.length; const i = props.options.findIndex(o => o[0] === props.modelValue);
   const w = (grid.getActualSize().width - 6) / n;
   t.width = w;
-  if (animate) t.animate({ translate: { x: i * w, y: 0 }, duration: 200, curve: 'easeOut' }); else t.translateX = i * w;
+  t.__a?.cancel?.();
+  if (animate) { t.__a = t.createAnimation({ translate: { x: i * w, y: 0 }, duration: 180, curve: 'easeOut' }); t.__a.play().catch(() => {}); } else t.translateX = i * w;
 }
 function pick(v: string) {
   if (v === props.modelValue) return;

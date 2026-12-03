@@ -37,7 +37,7 @@
 
       <StackLayout ref="pane">
         <!-- BU DÖNEM: cankovan'daki gibi listede açılan dersler -->
-        <template v-if="ui.notesSeg === 'donem'">
+        <StackLayout :visibility="ui.notesSeg === 'donem' ? 'visible' : 'collapse'">
           <GridLayout columns="*, auto" class="h2" marginTop="4">
             <Label col="0" text="Bölüm dersleri" class="h2" margin="0" />
             <Label col="1" :text="`${state.facts.registered_credits} kredi`" class="s num" />
@@ -51,10 +51,10 @@
               <CourseRow v-for="(c, i) in dmCourses" :key="c.course_code" :c="c" :last="i === dmCourses.length - 1" />
             </StackLayout>
           </template>
-        </template>
+        </StackLayout>
 
         <!-- TRANSKRİPT: kronolojik, son iki dönem açık, hazırlık aynı dönemle tek kartta -->
-        <template v-else-if="ui.notesSeg === 'transkript'">
+        <StackLayout :visibility="ui.notesSeg === 'transkript' ? 'visible' : 'collapse'">
           <Seg v-if="state.transcripts.transcripts.length > 1" :options="state.transcripts.transcripts.map((x: any, i: number) => [String(i), x.program === 'undergraduate' ? 'Lisans' : 'Çift anadal'])" v-model="tprog" />
           <StackLayout class="card" marginBottom="12" padding="14 14 0 14">
             <GridLayout columns="*, *">
@@ -100,10 +100,10 @@
             <Label text="YÖKSİS transkriptini güncelle" marginLeft="8" class="w5" fontSize="14" />
           </StackLayout>
           <Label text="Bilgi amaçlıdır, resmî transkript yerine geçmez." class="s" marginTop="10" />
-        </template>
+        </StackLayout>
 
         <!-- MÜFREDAT: bu dönem açık, diğerleri kapalı -->
-        <template v-else>
+        <StackLayout :visibility="ui.notesSeg === 'mufredat' ? 'visible' : 'collapse'">
           <StackLayout class="card" marginBottom="12">
             <Label :text="`%${fmt0(state.facts.curriculum_completion)}`" class="big num" />
             <Label :text="`Müfredat tamamlandı · ${state.facts.completed_credits} kredi · ${fmt0(state.facts.completed_ects)} AKTS`" class="s" textWrap="true" />
@@ -129,7 +129,7 @@
             </StackLayout>
           </StackLayout>
           <Label text="Seçmeli derslerin kontrolü mezuniyette bölüm tarafından yapılır." class="s" textWrap="true" />
-        </template>
+        </StackLayout>
       </StackLayout>
     </StackLayout>
   </ScrollView>
