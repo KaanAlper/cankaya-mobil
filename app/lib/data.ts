@@ -55,10 +55,10 @@ const SOURCES: [string, (j: any) => void][] = [
 
 /** Cihazdaki son veri: varsa uygulama bununla hemen açılır. */
 export function loadCache(): boolean {
-  let all = true;
-  for (const [p, set] of SOURCES) { const j = cached(p); if (j) set(j); else all = false; }
-  state.ready = all;
-  return all;
+  // Profil (summary) yeterli; diğerleri varsa yüklenir, yoksa arkadan tazelenince gelir.
+  for (const [p, set] of SOURCES) { const j = cached(p); if (j) try { set(j); } catch {} }
+  state.ready = !!state.summary;
+  return state.ready;
 }
 
 /** Hepsini paralel tazeler. Tek bir uç hata verirse diğerleri yine güncellenir. */

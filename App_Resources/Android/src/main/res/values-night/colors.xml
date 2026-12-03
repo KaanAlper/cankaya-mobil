@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<resources>
+    <!-- Koyu tema: sistem pencerelerinin buton rengi okulun sarısı -->
+    <color name="ns_primary">#111111</color>
+    <color name="ns_primaryDark">#111111</color>
+    <color name="ns_accent">#FFC20E</color>
+</resources>

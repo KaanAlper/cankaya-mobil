@@ -23,6 +23,8 @@ import { $navigateTo } from 'nativescript-vue';
 import { Dialogs } from '@nativescript/core';
 import Icon from '../components/Icon.vue';
 import Stub from './pages/Stub.vue';
+import InfoPage from './pages/InfoPage.vue';
+import { PAGES } from '../lib/infopages';
 import Calendar from './pages/Calendar.vue';
 import Announcements from './pages/Announcements.vue';
 import Settings from './pages/Settings.vue';
@@ -42,7 +44,7 @@ const GROUPS: [string, Item[]][] = [
   ['Uygulama', [['Ayarlar', Settings]]],
 ];
 // Henüz yapılmayan sayfalar "Eklenecek" olarak açılır.
-const go = (it: Item) => $navigateTo(it[1] || Stub, { props: it[1] ? {} : { title: it[0] } });
+const go = (it: Item) => it[1] ? $navigateTo(it[1]) : PAGES[it[0]] ? $navigateTo(InfoPage, { props: { title: it[0] } }) : $navigateTo(Stub, { props: { title: it[0] } });
 async function logout() {
   if (!(await Dialogs.confirm({ title: 'Çıkış yap', message: 'Oturumun kapatılsın mı?', okButtonText: 'Çıkış yap', cancelButtonText: 'Vazgeç' }))) return;
   signOut(); clearCache(); clearMailCreds();

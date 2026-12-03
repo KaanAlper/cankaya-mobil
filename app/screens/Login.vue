@@ -27,6 +27,7 @@
             <Label v-if="!busy" text="Giriş yap" class="btnt" />
             <ActivityIndicator v-else busy="true" color="#111111" height="24" />
           </GridLayout>
+          <GridLayout v-if="bioReady" marginTop="12" class="btn2" @tap="bioUnlock"><Label text="Parmak iziyle gir" class="btnt2" /></GridLayout>
           <Label text="Şifren okulun sunucularına gönderilir. Posta için telefonda şifreli olarak saklanır; çıkış yapınca silinir." class="s" textWrap="true" marginTop="18" textAlignment="center" />
         </StackLayout>
       </StackLayout>
@@ -53,10 +54,15 @@ const pass = ref<any>(null);
 function focusPass() { pass.value?.nativeView?.focus(); }
 
 // Biyometrik açıksa ve oturum saklıysa: sistem penceresi açılır; iptal/geri → bu form kalır.
+const bioReady = ref(false);
 let bioTried = false;
-async function tryBiometric() {
-  if (bioTried || !settings.biometric || !hasSession() || !loadCache()) return;
+function tryBiometric() {
+  bioReady.value = settings.biometric && hasSession() && loadCache();
+  if (!bioReady.value || bioTried) return;
   bioTried = true;
+  setTimeout(bioUnlock, 400); // ekran tam yüklenmeden çağrılırsa pencere sessizce açılmıyor
+}
+async function bioUnlock() {
   if (await verifyBiometric()) { refreshAll().catch(() => {}); $navigateTo(Main, { clearHistory: true, animated: false }); }
 }
 
@@ -89,5 +95,7 @@ async function go() {
 .btn { background-color: var(--acc); border-radius: 14; height: 52; }
 .btnt { font-family: "Onest-SemiBold"; font-size: 16; color: var(--acc-ink); text-align: center; vertical-align: center; }
 .err { color: var(--bad); font-size: 14; }
+.btn2 { border-width: 1; border-color: var(--line); border-radius: 14; height: 50; background-color: var(--surface); }
+.btnt2 { font-family: "Onest-SemiBold"; font-size: 15; color: var(--fg); text-align: center; vertical-align: center; }
 .stripe-acc { background-color: var(--acc); }
 </style>

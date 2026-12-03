@@ -1,4 +1,5 @@
 <template>
+  <GridLayout>
   <PullToRefresh @refresh="onRefresh">
   <ScrollView>
     <StackLayout class="pb">
@@ -130,6 +131,16 @@
     </StackLayout>
   </ScrollView>
   </PullToRefresh>
+  <!-- Hesap menüsü: KA'nın hemen altında -->
+  <GridLayout v-if="menuOpen">
+    <StackLayout @tap="closeMenu" />
+    <StackLayout class="amenu" horizontalAlignment="right" verticalAlignment="top" @loaded="popIn">
+      <Label :text="`${state.summary.profile.ad} ${state.summary.profile.soyad}`" class="s" padding="12 16 8 16" />
+      <Label text="Ayarlar" class="ami" @tap="menuSettings" />
+      <Label text="Çıkış yap" class="ami" color="#e5484d" @tap="menuLogout" />
+    </StackLayout>
+  </GridLayout>
+  </GridLayout>
 </template>
 
 <script setup lang="ts">
@@ -137,8 +148,8 @@ import { computed } from 'nativescript-vue';
 import { state, blocks, bStart, bEnd, courseName } from '../lib/data';
 import { GUN, AY, fmt, slot, place, rel, dLong, dShort, today, examType, courseColors } from '../lib/format';
 import { dark } from '../lib/theme';
-import { $navigateTo } from 'nativescript-vue';
-import { ui } from '../lib/nav';
+import { $navigateTo, ref } from 'nativescript-vue';
+import { ui, onBack } from '../lib/nav';
 import Stub from './pages/Stub.vue';
 import Settings from './pages/Settings.vue';
 import Login from './Login.vue';
@@ -151,14 +162,18 @@ import Announcements from './pages/Announcements.vue';
 const go = (c: any, props?: any) => $navigateTo(c, { props });
 const initials = computed(() => `${state.summary.profile.ad[0] || ''}${state.summary.profile.soyad[0] || ''}`.toLocaleUpperCase('tr'));
 // Hesap menüsü: ad, Ayarlar, Çıkış yap (cankovan'daki gibi).
-async function accountMenu() {
-  const p = state.summary.profile;
-  const r = await Dialogs.action({ title: `${p.ad} ${p.soyad}`, cancelButtonText: 'Vazgeç', actions: ['Ayarlar', 'Çıkış yap'] });
-  if (r === 'Ayarlar') $navigateTo(Settings);
-  if (r === 'Çıkış yap' && (await Dialogs.confirm({ title: 'Çıkış yap', message: 'Oturumun kapatılsın mı?', okButtonText: 'Çıkış yap', cancelButtonText: 'Vazgeç' }))) {
+const menuOpen = ref(false);
+let menuBack: any = null;
+function accountMenu() { menuOpen.value = true; menuBack = onBack(closeMenu); }
+function closeMenu() { menuOpen.value = false; menuBack?.(); menuBack = null; }
+function menuSettings() { closeMenu(); $navigateTo(Settings); }
+async function menuLogout() {
+  closeMenu();
+  if (await Dialogs.confirm({ title: 'Çıkış yap', message: 'Oturumun kapatılsın mı?', okButtonText: 'Çıkış yap', cancelButtonText: 'Vazgeç' })) {
     signOut(); clearCache(); clearMailCreds(); $navigateTo(Login, { clearHistory: true, animated: false });
   }
 }
+function popIn(e: any) { const v = e.object; v.opacity = 0; v.scaleX = 0.92; v.scaleY = 0.92; v.originX = 1; v.originY = 0; v.animate({ opacity: 1, scale: { x: 1, y: 1 }, duration: 140, curve: 'easeOut' }); }
 async function onRefresh(e: any) { await refreshAll().catch(() => {}); e.object.refreshing = false; }
 const toExams = () => { ui.progSeg = 'sinav'; ui.tab = 'prog'; };
 
@@ -194,5 +209,7 @@ const cal = computed(() => (state.calendar.semesters.find((x: any) => x.current)
 <style scoped>
 .gutter { padding: 16 16 0 16; }
 .pb { padding-bottom: 24; }
+.amenu { background-color: var(--surface); border-radius: 12; border-width: 1; border-color: var(--edge); margin: 64 12 0 0; min-width: 210; padding-bottom: 6; box-shadow: 0 4 14 rgba(0,0,0,0.3); }
+.ami { font-size: 15; padding: 12 16; color: var(--fg); }
 .more { font-size: 14; font-family: "Onest-Medium"; color: var(--acc-text); padding: 6 0 6 12; }
 </style>
