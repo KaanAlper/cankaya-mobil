@@ -1,6 +1,6 @@
 // "Diğer" altındaki okuma sayfaları: hangi uç okunur ve yanıt hangi bölümlere dönüşür.
 // Alanlar ~/cankaya-ss/ICERIK.md envanterinden ve uçların gerçek yanıtlarından.
-import { fmt0, dLong } from './format';
+import { fmt, fmt0, dLong } from './format';
 
 export type Row = { t: string; s?: string; v?: string };
 export type Section = { h?: string; rows: Row[]; empty?: string };
@@ -13,6 +13,34 @@ const val = (v: any) => (v == null || v === '' ? '—' : String(v));
 const kv = (o: any, labels: [string, string][]) => labels.map(([k, l]) => ({ t: l, v: val(o?.[k]) }));
 
 export const PAGES: Record<string, Page> = {
+  'Sağlık merkezi randevuları': {
+    endpoint: 'health/appointments',
+    build: j => {
+      const free = j.slots.filter((s: any) => s.available).map((s: any) => s.time);
+      return [
+        { h: `Bugün · ${d(j.today)}`, rows: j.state === 'open' && free.length ? [{ t: `${free.length} uygun saat`, s: free.join('  ') }] : [], empty: j.closed_note || j.reason || 'Bugün için uygun saat kalmadı.' },
+        { h: 'Bu dönemki randevularım', rows: j.appointments.map((a: any) => ({ t: [a.date && d(a.date), a.time].filter(Boolean).join(' · ') || 'Randevu', s: a.status || '' })), empty: 'Bu dönem randevun yok.' },
+      ];
+    },
+    note: 'Sıra alma: eklenecek. Şimdilik web portalından alınır.',
+  },
+  'Çift anadal / yandal başvurusu': {
+    endpoint: 'applications/double-major',
+    build: j => [
+      { h: 'Başvuru dönemi', rows: [
+        { t: `${j.period.year} ${j.period.semester_label}`, s: `${d(j.period.start)} ${j.period.start.slice(11, 16)} – ${d(j.period.end)} ${j.period.end.slice(11, 16)}`, v: j.state === 'open' ? 'Açık' : 'Kapalı' },
+        ...(j.reason ? [{ t: j.reason }] : [])] },
+      { h: 'Durumun', rows: [{ t: 'Bölüm', v: j.student.department }, { t: 'Dönem sayısı', v: String(j.student.semesters) }, { t: 'GNO', v: fmt(j.student.cgpa) }] },
+      { h: 'Koşullar', rows: [
+        ...(j.rules?.double_min_gpa != null ? [{ t: 'Çift anadal için en az GNO', v: fmt(j.rules.double_min_gpa) }] : []),
+        ...(j.rules?.min_gpa != null ? [{ t: 'Yandal için en az GNO', v: fmt(j.rules.min_gpa) }] : []),
+        ...(j.rules?.min_semester != null ? [{ t: 'Çift anadal: başvurulabilen dönemler', v: `${j.rules.min_semester}–${j.rules.double_max_semester ?? j.rules.max_semester}. dönem` }, { t: 'Yandal: başvurulabilen dönemler', v: `${j.rules.min_semester}–${j.rules.max_semester}. dönem` }] : [])], empty: 'Koşul bilgisi yok.' },
+      { h: 'Başvurum', rows: j.application ? Object.entries(j.application).filter(([, v]) => v != null && typeof v !== 'object').map(([k, v]) => ({ t: k.replace(/_/g, ' '), v: String(v) })) : [], empty: 'Henüz başvurun yok.' },
+      { h: `Çift anadal yapılabilen bölümler (${j.options.double.length})`, rows: j.options.double.map((o: any) => ({ t: o.name })) },
+      { h: `Yandal yapılabilen bölümler (${j.options.minor.length})`, rows: j.options.minor.map((o: any) => ({ t: o.name })) },
+    ],
+    note: 'Başvuru formu (tercihler, ÖSYS belgesi yükleme): eklenecek. Şimdilik web portalından yapılır.',
+  },
   'Ofis kayıtları': {
     endpoint: 'office-records',
     build: j => j.programs.map((p: any) => ({
@@ -37,9 +65,7 @@ export const PAGES: Record<string, Page> = {
         { t: 'İndirimli dönem ücreti', v: tl(j.fee.semester_fee_discounted) },
         { t: 'Artık yıl ve baraj (kredi başına)', v: tl(j.fee.credit_fee) }, { t: 'Gecikme ücreti', v: tl(j.fee.delay_fee) }], empty: 'Ücret bilgisi gösterilmiyor.' },
       { h: 'Ödenen ücretler', rows: j.payments.map((p: any) => ({ t: tl(p.amount), s: `${p.year}/${p.year + 1} ${TERM[p.term] || ''} · ${d(p.date)}` })), empty: 'Ödeme yok.' },
-      ...(j.iban ? [{ h: 'İade IBAN\'ı', rows: [{ t: j.iban.masked, s: j.iban.date ? `Kayıt: ${d(j.iban.date)}` : '' }] }] : []),
     ],
-    note: 'IBAN değiştirme: eklenecek.',
   },
   'Kişisel bilgiler': {
     endpoint: 'personal-info',

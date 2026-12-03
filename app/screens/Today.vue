@@ -94,7 +94,7 @@
         <GridLayout columns="auto, *, auto" class="h2">
           <Label col="0" text="Yemekhane Menüsü" class="h2" margin="0" />
           <Label col="1" text="Örnek menü" class="tag" horizontalAlignment="left" marginLeft="8" />
-          <Label col="2" text="Tümü" class="more" @tap="go(Stub, { title: 'Yemekhane menüsü' })" />
+          <Label col="2" text="Tümü" class="more" @tap="go(MenuPage)" />
         </GridLayout>
         <StackLayout class="list">
           <template v-for="(m, i) in MENU" :key="i">
@@ -177,8 +177,8 @@ function popIn(e: any) { const v = e.object; v.opacity = 0; v.scaleX = 0.92; v.s
 async function onRefresh(e: any) { await refreshAll().catch(() => {}); e.object.refreshing = false; }
 const toExams = () => { ui.progSeg = 'sinav'; ui.tab = 'prog'; };
 
-// Yemekhane Excel'indeki biçim: ad + kalori, Salatabar ayrı grup. Kaynak bağlanana kadar örnek.
-const MENU: [string | null, string | number][] = [[null, 'Ana menü'], ['Mercimek çorba', 136], ['Kıymalı patates oturtma', 371], ['Şehriye pilav', 270], [null, 'Salatabar'], ['Ege salata', 105], ['Supangle', 247]];
+import { MENU } from '../lib/menu';
+import MenuPage from './pages/MenuPage.vue';
 
 const now = new Date();
 const minsNow = now.getHours() * 60 + now.getMinutes();

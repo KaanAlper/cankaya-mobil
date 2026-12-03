@@ -28,6 +28,15 @@ export const state = reactive({
 const API = 'https://vueapp.cankaya.edu.tr/api/v1/me/';
 
 /** Tek uç: token eklenir, 401'de bir kez yenilenip tekrar denenir. */
+/** Yazma isteği (JSON). Hata durumunda { status, detail } fırlatır (portaldaki gibi detail koduna göre mesaj). */
+export async function post(path: string, body: any, retry = true): Promise<any> {
+  const r = await Http.request({ url: API + path, method: 'POST', headers: { Authorization: `Bearer ${await accessToken()}`, Accept: 'application/json', 'Content-Type': 'application/json' }, content: JSON.stringify(body), timeout: 20000 });
+  if (r.statusCode === 401 && retry) return post(path, body, false);
+  let j: any = null; try { j = r.content?.toJSON(); } catch {}
+  if (r.statusCode < 200 || r.statusCode >= 300) throw { status: r.statusCode, detail: j?.detail };
+  return j;
+}
+
 export async function api(path: string, retry = true): Promise<any> {
   const r = await Http.request({ url: API + path, method: 'GET', headers: { Authorization: `Bearer ${await accessToken()}`, Accept: 'application/json' }, timeout: 20000 });
   if (r.statusCode === 401 && retry) return api(path, false);

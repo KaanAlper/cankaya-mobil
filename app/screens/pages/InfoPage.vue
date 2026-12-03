@@ -18,6 +18,7 @@
                 </StackLayout>
                 <Label v-else :text="sec.empty || 'Kayıt yok.'" class="card muted" textWrap="true" />
               </StackLayout>
+              <IbanCard v-if="title === 'Ücret bilgileri'" :current="raw?.iban || null" @saved="load" />
               <Label v-if="page.note" :text="page.note" class="s" textWrap="true" marginTop="14" />
             </template>
           </StackLayout>
@@ -30,19 +31,21 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'nativescript-vue';
 import PageHead from '../../components/PageHead.vue';
+import IbanCard from '../../components/IbanCard.vue';
 import { api } from '../../lib/data';
 import { PAGES, Section } from '../../lib/infopages';
 import { ApplicationSettings } from '@nativescript/core';
 
 const props = defineProps<{ title: string }>();
 const page = PAGES[props.title];
+const raw = ref<any>(null);
 const sections = ref<Section[] | null>(null), busy = ref(false), err = ref('');
 // Önce cihazdaki son yanıt (varsa), sonra sunucudan tazelenir.
 const cached = ApplicationSettings.getString('c:' + page.endpoint);
-if (cached) try { sections.value = page.build(JSON.parse(cached)); } catch {}
+if (cached) try { raw.value = JSON.parse(cached); sections.value = page.build(raw.value); } catch {}
 async function load() {
   busy.value = true; err.value = '';
-  try { sections.value = page.build(await api(page.endpoint)); }
+  try { raw.value = await api(page.endpoint); sections.value = page.build(raw.value); }
   catch (e: any) { if (!sections.value) err.value = 'Yüklenemedi. İnternet bağlantını kontrol et.'; }
   finally { busy.value = false; }
 }

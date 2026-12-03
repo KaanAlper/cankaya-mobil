@@ -24,6 +24,7 @@ import { Dialogs } from '@nativescript/core';
 import Icon from '../components/Icon.vue';
 import Stub from './pages/Stub.vue';
 import InfoPage from './pages/InfoPage.vue';
+import MenuPage from './pages/MenuPage.vue';
 import { PAGES } from '../lib/infopages';
 import Calendar from './pages/Calendar.vue';
 import Announcements from './pages/Announcements.vue';
@@ -36,9 +37,9 @@ import { clearMailCreds } from '../lib/mail';
 
 type Item = [string, any?];
 const GROUPS: [string, Item[]][] = [
-  ['Kampüs', [['Kampüs haritası', CampusMap], ['Yemekhane menüsü']]],
+  ['Kampüs', [['Kampüs haritası', CampusMap], ['Yemekhane menüsü', MenuPage]]],
   ['Akademik', [['Akademik Takvim', Calendar], ['Duyurular', Announcements], ['Ofis kayıtları'], ['Yeterlilik sonuçları'], ['Danışmanım']]],
-  ['Başvurular ve belgeler', [['Başvurular'], ['Etkinlik sistemi'], ['Araç işlemleri'], ['İlişik kesme']]],
+  ['Başvurular ve belgeler', [['Sağlık merkezi randevuları'], ['Çift anadal / yandal başvurusu'], ['Etkinlik sistemi'], ['Araç işlemleri'], ['İlişik kesme']]],
   ['Finans', [['Ücret bilgileri']]],
   ['Kişisel ve destek', [['Kişisel bilgiler'], ['Sağlık raporları'], ['Yardım masası'], ['Onaylar']]],
   ['Uygulama', [['Ayarlar', Settings]]],

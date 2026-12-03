@@ -62,7 +62,7 @@
               <StackLayout col="0"><Label class="big num"><FormattedString><Span :text="fmt(tr.totals.gpa)" /><Span text=" / 4,00" fontSize="14" class="faint" fontFamily="Onest-Regular" /></FormattedString></Label><Label :text="tr.program === 'undergraduate' ? 'Lisans GNO' : 'Çift anadal GNO'" class="s" /></StackLayout>
               <StackLayout col="1"><Label :text="`${fmt0(tr.totals.credits)} · ${fmt0(tr.totals.ects)}`" class="big num" /><Label text="Kredi · AKTS" class="s" /></StackLayout>
             </GridLayout>
-            <GridLayout columns="*, auto" class="calc" @tap="toast('Not ortalaması hesaplama: eklenecek')">
+            <GridLayout columns="*, auto" class="calc" @tap="$navigateTo(GpaCalc)">
               <Label col="0" text="Not ortalaması hesapla" class="t" />
               <Icon col="1" name="right" :size="18" class="faint" />
             </GridLayout>
@@ -144,6 +144,7 @@ import Seg from '../components/Seg.vue';
 import Icon from '../components/Icon.vue';
 import CourseRow from '../components/CourseRow.vue';
 import { state, refreshAll } from '../lib/data';
+import GpaCalc from './pages/GpaCalc.vue';
 async function onRefresh(e: any) { await refreshAll().catch(() => {}); e.object.refreshing = false; }
 import { fmt, fmt0, gradeColor } from '../lib/format';
 import { dark } from '../lib/theme';
