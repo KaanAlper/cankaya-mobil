@@ -35,7 +35,7 @@
 
       <Seg :options="[['donem', 'Bu dönem'], ['transkript', 'Transkript'], ['mufredat', 'Müfredat']]" v-model="ui.notesSeg" @change="(v, d) => slideIn(pane?.nativeView, d)" />
 
-      <StackLayout ref="pane" @swipe="onSwipe">
+      <StackLayout ref="pane">
         <!-- BU DÖNEM: cankovan'daki gibi listede açılan dersler -->
         <template v-if="ui.notesSeg === 'donem'">
           <GridLayout columns="*, auto" class="h2" marginTop="4">
@@ -156,12 +156,6 @@ const dmCourses = computed(() => state.taken?.double_major || []);
 const PAL: Record<string, [string, string]> = { ok: ['#1d7a45', '#5fd08f'], mid: ['#9a7200', '#f5c84a'], warn: ['#c25a00', '#ff9a45'], bad: ['#c42b31', '#ff6b70'], fg: ['#111111', '#f2f2f2'] };
 const gcol = (g: string) => PAL[gradeColor(g)][dark.value ? 1 : 0];
 
-const SEGS = ['donem', 'transkript', 'mufredat'];
-function onSwipe(e: any) {
-  const dir = e.direction === 2 ? 1 : e.direction === 1 ? -1 : 0; if (!dir) return;
-  const i = SEGS.indexOf(ui.notesSeg) + dir; if (i < 0 || i >= SEGS.length) return;
-  ui.notesSeg = SEGS[i]; slideIn(pane.value?.nativeView, dir);
-}
 
 // Transkript
 const tprog = ref('0');

@@ -4,7 +4,8 @@
     <GridLayout columns="auto, *, auto, 28" @tap="toggle" paddingTop="12" paddingBottom="12">
       <Label col="0" :text="` ${c.course_code} · ${c.section} `" class="chip" :style="{ backgroundColor: cc.bg, color: cc.ink }" verticalAlignment="top" marginTop="2" />
       <Label col="1" :text="c.ad" class="t" textWrap="true" marginLeft="10" />
-      <Label col="2" :text="c.letter_grade || '—'" class="grade" :class="{ faint: !c.letter_grade }" marginLeft="8" />
+      <!-- Harf notu yalnız girildiğinde; ağırlıklar sistemde olmadığından ara ortalama gösterilmez. -->
+      <Label v-if="c.letter_grade" col="2" :text="c.letter_grade" class="grade" marginLeft="8" />
       <Icon col="3" :name="open ? 'down' : 'right'" :size="18" class="faint" />
     </GridLayout>
     <StackLayout v-if="open" paddingBottom="12">

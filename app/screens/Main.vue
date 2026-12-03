@@ -18,8 +18,8 @@
       </GridLayout>
       <!-- Alttan açılan pencere (İstatistik vb.): arka plan karartılır, geri tuşu ya da dokunuş kapatır. -->
       <GridLayout v-if="ui.sheet" rowSpan="2" rows="*, auto">
-        <StackLayout row="0" rowSpan="2" backgroundColor="#73000000" @tap="closeSheet" />
-        <GridLayout row="1" class="sheet" rows="auto, *">
+        <StackLayout row="0" rowSpan="2" backgroundColor="#73000000" @tap="closeSheet" @loaded="fadeIn" />
+        <GridLayout row="1" class="sheet" rows="auto, *" @loaded="slideUp">
           <StackLayout row="0" @tap="closeSheet" padding="10 0 12 0"><StackLayout class="grab" /></StackLayout>
           <ScrollView row="1"><StackLayout padding="0 16 24 16"><StatsSheet v-if="ui.sheet.kind === 'stats'" v-bind="ui.sheet.props" /></StackLayout></ScrollView>
         </GridLayout>
@@ -40,6 +40,10 @@ import { applySettings } from '../lib/settings';
 import { closeSheet } from '../lib/nav';
 import { onMounted } from 'nativescript-vue';
 onMounted(() => setTimeout(applySettings, 0));
+import { Screen } from '@nativescript/core';
+// Pencere alttan kayarak açılır, arka plan yavaşça kararır.
+function slideUp(e: any) { const v = e.object; v.translateY = Screen.mainScreen.heightDIPs; v.animate({ translate: { x: 0, y: 0 }, duration: 260, curve: 'easeOut' }); }
+function fadeIn(e: any) { const v = e.object; v.opacity = 0; v.animate({ opacity: 1, duration: 200 }); }
 import Today from './Today.vue';
 import Placeholder from './Placeholder.vue';
 import Icon from '../components/Icon.vue';

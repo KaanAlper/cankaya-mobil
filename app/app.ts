@@ -4,4 +4,7 @@ import { enableImmersive } from './lib/immersive';
 import App from './App.vue';
 
 enableImmersive();
-createApp(App).start();
+const app = createApp(App);
+// Kampüs haritası (MapLibre)
+app.registerElement('MapLibreView', () => require('@nativescript-community/ui-maplibre').MapLibreView);
+app.start();

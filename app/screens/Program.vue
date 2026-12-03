@@ -5,7 +5,7 @@
       <Seg :options="[['ders', 'Ders programı'], ['sinav', 'Sınav takvimi']]" v-model="seg" @change="(v, d) => anim(pane, d)" />
     </StackLayout>
 
-    <GridLayout row="1" ref="pane" @swipe="onSwipe">
+    <GridLayout row="1" ref="pane">
       <!-- Ders programı: gün seçici + 09:20–17:20 zaman çizelgesi (ekrana sığar). -->
       <GridLayout :visibility="seg === 'ders' ? 'visible' : 'collapse'" rows="auto, *" padding="0 16">
         <GridLayout row="0" columns="*, *, *, *, *" marginBottom="16">
@@ -75,13 +75,6 @@ const week = (() => {
   return [1, 2, 3, 4, 5].map(n => { const d = new Date(mon); d.setDate(mon.getDate() + n - 1); return { n, date: d.getDate() }; });
 })();
 function pickDay(n: number) { if (n === selDay.value) return; const dir = n > selDay.value ? 1 : -1; selDay.value = n; anim(tl, dir); }
-function onSwipe(e: any) {
-  // direction: 1 sağa, 2 sola
-  const dir = e.direction === 2 ? 1 : e.direction === 1 ? -1 : 0; if (!dir) return;
-  if (seg.value === 'ders') { const n = selDay.value + dir; if (n >= 1 && n <= 5) pickDay(n); }
-  else if ((dir === -1 && seg.value === 'sinav')) { seg.value = 'ders'; anim(pane, -1); }
-  if (seg.value === 'ders' && dir === 1 && selDay.value === 5) { seg.value = 'sinav'; anim(pane, 1); }
-}
 
 // Zaman çizelgesi: sabit 09:20–17:20, ekranın kalan yüksekliğine sığar.
 const W = Screen.mainScreen.widthDIPs - 32;
