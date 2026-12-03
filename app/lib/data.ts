@@ -1,6 +1,8 @@
-// Uygulama verisi. Şimdilik geliştirme kopyasından (app/dev, git'e girmez) okunur;
-// giriş bağlanınca aynı alanlar /api/v1/me/* uçlarından gelecek (bkz. ~/cankaya-ss/ICERIK.md).
+// Uygulama verisi: /api/v1/me/* uçları (bkz. ~/cankaya-ss/ICERIK.md).
+// Her yanıt cihazda saklanır: uygulama önce son veriyle anında açılır, arkada tazelenir.
 import { reactive } from 'nativescript-vue';
+import { ApplicationSettings, Http } from '@nativescript/core';
+import { accessToken } from './auth';
 
 export type Course = { day_of_week: number; hour: number; course_label: string; place: string };
 export type Exam = {
@@ -22,19 +24,50 @@ export const state = reactive({
   announcements: [] as { subject: string; date: string }[],
 });
 
-export function loadDevSnapshot() {
-  state.summary = require('../dev/summary.json');
-  state.facts = require('../dev/quick-facts.json');
-  state.schedule = require('../dev/course-schedule.json').courses;
-  state.exams = require('../dev/exams.json').exams;
-  state.taken = require('../dev/taken-courses.json');
-  state.attendance = require('../dev/attendance.json');
-  state.transcripts = require('../dev/transcripts.json');
-  state.curriculum = require('../dev/curriculum.json');
-  state.calendar = require('../dev/academic-calendar.json');
-  state.announcements = require('../dev/announcements_all.json').announcements;
-  state.ready = true;
+const API = 'https://vueapp.cankaya.edu.tr/api/v1/me/';
+
+/** Tek uç: token eklenir, 401'de bir kez yenilenip tekrar denenir. */
+export async function api(path: string, retry = true): Promise<any> {
+  const r = await Http.request({ url: API + path, method: 'GET', headers: { Authorization: `Bearer ${await accessToken()}`, Accept: 'application/json' }, timeout: 20000 });
+  if (r.statusCode === 401 && retry) return api(path, false);
+  if (r.statusCode === 204) return null;
+  if (r.statusCode !== 200) throw new Error(`${path}: ${r.statusCode}`);
+  const j = r.content!.toJSON();
+  ApplicationSettings.setString('c:' + path, JSON.stringify(j));
+  return j;
 }
+const cached = (path: string) => { const v = ApplicationSettings.getString('c:' + path); return v ? JSON.parse(v) : null; };
+
+const SOURCES: [string, (j: any) => void][] = [
+  ['summary', j => (state.summary = j)],
+  ['quick-facts', j => (state.facts = j)],
+  ['course-schedule', j => (state.schedule = j.courses)],
+  ['exams', j => (state.exams = j.exams)],
+  ['taken-courses', j => (state.taken = j)],
+  ['attendance', j => (state.attendance = j)],
+  ['transcripts', j => (state.transcripts = j)],
+  ['curriculum', j => (state.curriculum = j)],
+  ['academic-calendar', j => (state.calendar = j)],
+  ['announcements/all', j => (state.announcements = j.announcements)],
+];
+
+/** Cihazdaki son veri: varsa uygulama bununla hemen açılır. */
+export function loadCache(): boolean {
+  let all = true;
+  for (const [p, set] of SOURCES) { const j = cached(p); if (j) set(j); else all = false; }
+  state.ready = all;
+  return all;
+}
+
+/** Hepsini paralel tazeler. Tek bir uç hata verirse diğerleri yine güncellenir. */
+export async function refreshAll() {
+  const res = await Promise.allSettled(SOURCES.map(async ([p, set]) => set(await api(p))));
+  const failed = res.filter(r => r.status === 'rejected').length;
+  if (failed < SOURCES.length) state.ready = true;
+  if (failed) throw new Error(`${failed} kaynak güncellenemedi`);
+}
+
+export function clearCache() { for (const [p] of SOURCES) ApplicationSettings.remove('c:' + p); }
 
 /** Ders adı: alınan derslerden, yoksa sınavlardan. */
 export function courseName(code: string): string {

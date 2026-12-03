@@ -20,10 +20,15 @@ export const dLong = (s: string) => { const d = pd(s); return `${d.getDate()} ${
 export const dShort = (s: string) => { const d = pd(s); return `${d.getDate()} ${AYK[d.getMonth()]}`; };
 
 /** Türkçe ondalık: 2,90 */
-export const fmt = (n: number | null | undefined, d = 2) =>
-  n == null ? '—' : Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
-export const fmt0 = (n: number | null | undefined) =>
-  n == null ? '—' : Number(n).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+// Telefondaki JS motorunda tr-TR yerel biçimi yok (2.9 çıkıyor); biçim elle yapılır.
+function trNum(n: number, minD: number, maxD: number) {
+  let [i, f = ''] = Math.abs(n).toFixed(maxD).split('.');
+  f = f.replace(/0+$/, '').padEnd(minD, '0');
+  i = i.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (n < 0 ? '-' : '') + i + (f ? ',' + f : '');
+}
+export const fmt = (n: number | null | undefined, d = 2) => (n == null ? '—' : trNum(Number(n), d, d));
+export const fmt0 = (n: number | null | undefined) => (n == null ? '—' : trNum(Number(n), 0, 2));
 
 /** Ders saatleri :20'de başlar (API 'hour' + 20 dk). Bir ders saati 50 dakika. */
 export const slot = (h: number) => `${String(h).padStart(2, '0')}:20`;

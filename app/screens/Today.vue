@@ -3,7 +3,6 @@
     <StackLayout class="pb">
       <!-- Petekli başlık: cankovan HomeHeader.kt'den, selamlama "Hoş geldiniz, <ad>". -->
       <GridLayout class="kovan" rows="auto, auto">
-        <Image src="~/images/honeycomb.png" stretch="aspectFill" horizontalAlignment="right" rowSpan="2" opacity="1" />
         <StackLayout row="0" padding="8 12 22 20">
           <GridLayout columns="52, *, 48" verticalAlignment="center">
             <GridLayout col="0" width="52" height="52" borderRadius="26" backgroundColor="#ffffff">

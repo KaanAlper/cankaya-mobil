@@ -11,7 +11,7 @@
       <GridLayout row="1" columns="*, *, *, *, *" class="tabbar">
         <StackLayout v-for="(t, i) in TABS" :key="t.id" :col="i" @tap="tab = t.id" :accessibilityLabel="t.label" accessibilityRole="tab">
           <GridLayout class="tabic" :class="{ on: tab === t.id }">
-            <Icon :name="t.icon" :size="21" :color="tab === t.id ? '#111111' : undefined" />
+            <Icon :name="t.icon" :size="21" :color="tab === t.id ? '#111111' : dark ? '#a3a3a3' : '#666666'" />
           </GridLayout>
           <Label :text="t.label" class="tab" :class="{ on: tab === t.id }" marginTop="3" />
         </StackLayout>
@@ -25,6 +25,7 @@ import { ref } from 'nativescript-vue';
 import Today from './Today.vue';
 import Placeholder from './Placeholder.vue';
 import Icon from '../components/Icon.vue';
+import { dark } from '../lib/theme';
 
 const TABS = [
   { id: 'today', label: 'Bugün', icon: 'today' },

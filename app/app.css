@@ -1,8 +1,8 @@
 /* Tasarım değişkenleri: prototipteki token'lar (açık tema). Koyu tema .ns-dark altında. */
 .ns-root {
-  --bg: #ffffff;
+  --bg: #f4f4f2;
   --surface: #ffffff;
-  --soft: #f4f4f4;
+  --soft: #ffffff;
   --edge: #e5e5e5;
   --sunken: #f0f0f0;
   --thumb: #ffffff;
@@ -70,7 +70,7 @@ Page { background-color: var(--bg); }
 .tag.acc { background-color: var(--acc); color: var(--acc-ink); }
 
 /* Petekli başlık */
-.kovan { background-color: var(--hdr-bg); border-radius: 0 0 32 32; }
+.kovan { background-color: var(--hdr-bg); background-image: url("~/images/honeycomb.png"); background-repeat: no-repeat; background-size: cover; background-position: right top; border-radius: 0 0 32 32; }
 .kovan .brand { font-size: 16; font-family: "Onest-Bold"; color: var(--hdr-ink); }
 .kovan .brand2 { font-size: 16; font-family: "Onest-Bold"; color: var(--hdr-muted); margin-top: 3; }
 .kovan .hello { font-size: 22; color: var(--hdr-ink); margin-top: 16; }
