@@ -1,21 +1,16 @@
 <template>
   <Frame>
-    <Lock v-if="start === 'lock'" />
-    <Login v-else />
+    <Login />
   </Frame>
 </template>
 
 <script setup lang="ts">
-import Lock from './screens/Lock.vue';
 import Login from './screens/Login.vue';
-import { hasSession, signOut } from './lib/auth';
-import { loadCache, refreshAll } from './lib/data';
+import { signOut } from './lib/auth';
 import { clearMailCreds } from './lib/mail';
 import { settings } from './lib/settings';
 
-// "Beni hatırla" yok: her açılışta şifre istenir. Tek istisna biyometrik giriş (açıksa kilit ekranı).
-// Biyometrik kapalıysa önceki oturum ve posta şifresi açılışta silinir.
-let start: 'lock' | 'login' = 'login';
-if (settings.biometric && hasSession() && loadCache()) { start = 'lock'; refreshAll().catch(() => {}); }
-else { signOut(); clearMailCreds(); }
+// Açılışta her zaman giriş ekranı. Biyometrik açıksa oturum saklı kalır ve giriş ekranı
+// parmak izi/yüz penceresini kendisi açar; kapalıysa önceki oturum ve posta şifresi silinir.
+if (!settings.biometric) { signOut(); clearMailCreds(); }
 </script>

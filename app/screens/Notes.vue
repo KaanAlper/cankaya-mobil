@@ -1,4 +1,5 @@
 <template>
+  <PullToRefresh @refresh="onRefresh">
   <ScrollView ref="scroll">
     <StackLayout padding="16 16 24 16">
       <Label text="Notlar" class="h1" marginTop="4" marginBottom="16" />
@@ -133,6 +134,7 @@
       </StackLayout>
     </StackLayout>
   </ScrollView>
+  </PullToRefresh>
 </template>
 
 <script setup lang="ts">
@@ -141,7 +143,8 @@ import { Dialogs } from '@nativescript/core';
 import Seg from '../components/Seg.vue';
 import Icon from '../components/Icon.vue';
 import CourseRow from '../components/CourseRow.vue';
-import { state } from '../lib/data';
+import { state, refreshAll } from '../lib/data';
+async function onRefresh(e: any) { await refreshAll().catch(() => {}); e.object.refreshing = false; }
 import { fmt, fmt0, gradeColor } from '../lib/format';
 import { dark } from '../lib/theme';
 import { ui, toast } from '../lib/nav';

@@ -23,7 +23,7 @@ export function clearMailCreds() { secure.removeSync({ key: 'mailUser' }); secur
 export const hasMailCreds = () => !!secure.getSync({ key: 'mailPass' });
 
 export const FOLDER_NAMES: Record<string, string> = { INBOX: 'Gelen kutusu', Starred: 'Yıldızlı', Sent: 'Gönderilenler', Drafts: 'Taslaklar', Archive: 'Arşiv', Trash: 'Çöp kutusu' };
-export const mail = reactive({ ready: false, error: '', folder: 'INBOX', folders: [] as { path: string; total: number; unread: number }[], items: [] as any[], loading: false });
+export const mail = reactive({ ready: false, error: '', total: 0, more: false, folder: 'INBOX', folders: [] as { path: string; total: number; unread: number }[], items: [] as any[], loading: false });
 
 let logged = false;
 async function ensureLogin() {
@@ -40,9 +40,21 @@ export async function loadFolder(folder = mail.folder) {
     const order = ['INBOX', 'Starred', 'Sent', 'Drafts', 'Archive', 'Trash'];
     const starred = folder === 'Starred' ? list.items.length : mail.folders.find(f => f.path === 'Starred')?.total ?? 0;
     mail.folders = [...folders, { path: 'Starred', total: starred, unread: 0 }].sort((a, b) => (order.indexOf(a.path) + 99) % 99 - (order.indexOf(b.path) + 99) % 99);
-    mail.items = list.items; mail.ready = true;
+    mail.items = list.items; mail.total = list.total; mail.more = folder !== 'Starred' && list.items.length < list.total; mail.ready = true;
   } catch (e: any) { mail.error = e?.message || String(e); logged = false; }
   finally { mail.loading = false; }
+}
+/** Aşağı kaydırınca: sunucudaki bir sonraki (daha eski) 40 ileti eklenir. */
+let loadingMore = false;
+export async function loadMore() {
+  if (loadingMore || !mail.more || mail.loading) return; loadingMore = true;
+  try {
+    await ensureLogin();
+    const r = await call('list', { folder: mail.folder, offset: mail.items.length, limit: 40 });
+    const seen = new Set(mail.items.map(m => m.uid));
+    mail.items = [...mail.items, ...r.items.filter((m: any) => !seen.has(m.uid))];
+    mail.more = mail.items.length < r.total && r.items.length > 0;
+  } catch { /* sessiz: bir sonraki kaydırmada tekrar denenir */ } finally { loadingMore = false; }
 }
 export const readMessage = async (folder: string, uid: number) => { await ensureLogin(); return call('read', { folder, uid }); };
 export const setFlag = async (folder: string, uid: number, which: 'seen' | 'flagged', value: boolean) => { await ensureLogin(); return call('flag', { folder, uid, which, value }); };

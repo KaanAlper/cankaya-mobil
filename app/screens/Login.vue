@@ -1,5 +1,5 @@
 <template>
-  <Page actionBarHidden="true">
+  <Page actionBarHidden="true" @loaded="tryBiometric">
     <ScrollView>
       <StackLayout>
         <StackLayout class="kovan" padding="20 20 28 20">
@@ -36,9 +36,9 @@
 
 <script setup lang="ts">
 import { ref, $navigateTo } from 'nativescript-vue';
-import { passwordLogin } from '../lib/auth';
+import { passwordLogin, hasSession } from '../lib/auth';
 import { saveMailCreds } from '../lib/mail';
-import { refreshAll } from '../lib/data';
+import { refreshAll, loadCache } from '../lib/data';
 import Main from './Main.vue';
 import { Dialogs } from '@nativescript/core';
 import { settings, setSetting } from '../lib/settings';
@@ -51,6 +51,14 @@ const error = ref('');
 const pass = ref<any>(null);
 
 function focusPass() { pass.value?.nativeView?.focus(); }
+
+// Biyometrik açıksa ve oturum saklıysa: sistem penceresi açılır; iptal/geri → bu form kalır.
+let bioTried = false;
+async function tryBiometric() {
+  if (bioTried || !settings.biometric || !hasSession() || !loadCache()) return;
+  bioTried = true;
+  if (await verifyBiometric()) { refreshAll().catch(() => {}); $navigateTo(Main, { clearHistory: true, animated: false }); }
+}
 
 async function go() {
   if (busy.value) return;

@@ -13,7 +13,8 @@
         <TextField col="1" v-model="q" hint="Gönderen ya da konu ara" class="sin" />
         <Icon col="2" name="filter" :size="18" :class="onlyUnread || onlyFlagged || onlyAtt ? 'acct' : 'faint'" @tap="filterOpen = !filterOpen" padding="6" />
       </GridLayout>
-      <ScrollView row="2">
+      <PullToRefresh row="2" @refresh="onRefresh">
+      <ScrollView @scroll="onScroll">
         <StackLayout padding="0 16 96 16">
           <!-- Filtre: tür -->
           <GridLayout v-if="filterOpen" columns="*, *, *" marginBottom="6">
@@ -46,9 +47,11 @@
               </StackLayout>
             </StackLayout>
             <Label v-if="!groups.length" :text="q || anyFilter ? 'Aramanla ya da filtreyle eşleşen ileti yok.' : 'Bu klasör boş.'" class="card muted" marginTop="12" />
+            <ActivityIndicator v-if="mail.more" busy="true" marginTop="12" />
           </template>
         </StackLayout>
       </ScrollView>
+      </PullToRefresh>
     </GridLayout>
 
     <GridLayout v-if="hasCreds" class="fab" horizontalAlignment="right" verticalAlignment="bottom" columns="auto, auto" @tap="compose()">
@@ -79,7 +82,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted, $navigateTo } from 'nativescript-vue';
 import Icon from '../components/Icon.vue';
-import { mail, loadFolder, FOLDER_NAMES, hasMailCreds, saveMailCreds } from '../lib/mail';
+import { mail, loadFolder, loadMore, FOLDER_NAMES, hasMailCreds, saveMailCreds } from '../lib/mail';
 import { state } from '../lib/data';
 import { AY, GUN } from '../lib/format';
 import { onBack } from '../lib/nav';
@@ -126,6 +129,9 @@ function openSettings() { drawer.value = false; backOff?.(); $navigateTo(Setting
 function open(m: any) { m.unread = false; $navigateTo(Message, { props: { folder: m.folder || mail.folder, uid: m.uid, summary: m } }); }
 function compose(pre: any = {}) { $navigateTo(Compose, { props: pre }); }
 onMounted(() => { if (hasCreds.value) loadFolder('INBOX'); });
+async function onRefresh(e: any) { await loadFolder(); e.object.refreshing = false; }
+// Listenin sonuna 600 dp kala daha eski iletiler yüklenir.
+function onScroll(e: any) { const sv = e.object; if (sv.scrollableHeight - e.scrollY < 600) loadMore(); }
 </script>
 
 <style scoped>

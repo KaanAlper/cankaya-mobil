@@ -1,4 +1,5 @@
 <template>
+  <PullToRefresh @refresh="onRefresh">
   <ScrollView>
     <StackLayout class="pb">
       <!-- Petekli başlık: cankovan HomeHeader.kt'den, selamlama "Hoş geldiniz, <ad>". -->
@@ -128,6 +129,7 @@
       </StackLayout>
     </StackLayout>
   </ScrollView>
+  </PullToRefresh>
 </template>
 
 <script setup lang="ts">
@@ -142,7 +144,7 @@ import Settings from './pages/Settings.vue';
 import Login from './Login.vue';
 import { Dialogs } from '@nativescript/core';
 import { signOut } from '../lib/auth';
-import { clearCache } from '../lib/data';
+import { clearCache, refreshAll } from '../lib/data';
 import { clearMailCreds } from '../lib/mail';
 import Calendar from './pages/Calendar.vue';
 import Announcements from './pages/Announcements.vue';
@@ -157,6 +159,7 @@ async function accountMenu() {
     signOut(); clearCache(); clearMailCreds(); $navigateTo(Login, { clearHistory: true, animated: false });
   }
 }
+async function onRefresh(e: any) { await refreshAll().catch(() => {}); e.object.refreshing = false; }
 const toExams = () => { ui.progSeg = 'sinav'; ui.tab = 'prog'; };
 
 // Yemekhane Excel'indeki biçim: ad + kalori, Salatabar ayrı grup. Kaynak bağlanana kadar örnek.

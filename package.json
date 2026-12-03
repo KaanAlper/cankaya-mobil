@@ -5,6 +5,7 @@
   "private": true,
   "dependencies": {
     "@nativescript-community/ui-maplibre": "^1.11.2",
+    "@nativescript-community/ui-pulltorefresh": "^2.5.11",
     "@nativescript/core": "~9.1.0",
     "@nativescript/fingerprint-auth": "^8.1.0",
     "@nativescript/secure-storage": "^4.0.2",
