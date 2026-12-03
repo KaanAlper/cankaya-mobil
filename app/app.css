@@ -96,3 +96,8 @@ Page { background-color: var(--bg); }
 .time { width: 52; font-family: "Onest-SemiBold"; color: var(--fg); }
 .grade { font-size: 18; font-family: "Onest-Bold"; text-align: right; }
 .sub-h { font-size: 12; font-family: "Onest-SemiBold"; color: var(--muted); letter-spacing: 0.04; padding: 12 0 4 0; }
+
+/* Alttan açılan pencere ve kısa mesaj */
+.sheet { background-color: var(--bg); border-radius: 20 20 0 0; max-height: 88%; }
+.grab { width: 40; height: 5; border-radius: 3; background-color: var(--faint); horizontal-align: center; }
+.toast { background-color: var(--fg); color: var(--bg); padding: 10 16; border-radius: 10; font-size: 14; margin-bottom: 16; }

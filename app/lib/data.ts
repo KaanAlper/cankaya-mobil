@@ -22,6 +22,7 @@ export const state = reactive({
   curriculum: null as any,
   calendar: null as any,
   announcements: [] as { subject: string; date: string }[],
+  stats: null as any,
 });
 
 const API = 'https://vueapp.cankaya.edu.tr/api/v1/me/';
@@ -49,6 +50,7 @@ const SOURCES: [string, (j: any) => void][] = [
   ['curriculum', j => (state.curriculum = j)],
   ['academic-calendar', j => (state.calendar = j)],
   ['announcements/all', j => (state.announcements = j.announcements)],
+  ['taken-courses/stats', j => (state.stats = j)],
 ];
 
 /** Cihazdaki son veri: varsa uygulama bununla hemen açılır. */

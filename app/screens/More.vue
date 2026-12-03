@@ -1,0 +1,50 @@
+<template>
+  <ScrollView>
+    <StackLayout padding="16 16 24 16">
+      <Label text="Diğer" class="h1" marginTop="4" />
+      <template v-for="g in GROUPS" :key="g[0]">
+        <Label :text="g[0]" class="h2" />
+        <StackLayout class="list soft">
+          <GridLayout v-for="(it, i) in g[1]" :key="it[0]" columns="*, auto" class="row" :class="{ last: i === g[1].length - 1 }" @tap="go(it)">
+            <Label col="0" :text="it[0]" class="t" />
+            <Icon col="1" name="right" :size="18" class="faint" />
+          </GridLayout>
+        </StackLayout>
+      </template>
+      <StackLayout class="list soft" marginTop="22">
+        <Label text="Çıkış yap" class="row last t" color="#c42b31" @tap="logout" />
+      </StackLayout>
+    </StackLayout>
+  </ScrollView>
+</template>
+
+<script setup lang="ts">
+import { $navigateTo } from 'nativescript-vue';
+import { Dialogs } from '@nativescript/core';
+import Icon from '../components/Icon.vue';
+import Stub from './pages/Stub.vue';
+import Calendar from './pages/Calendar.vue';
+import Announcements from './pages/Announcements.vue';
+import Settings from './pages/Settings.vue';
+import CampusMap from './pages/CampusMap.vue';
+import Login from './Login.vue';
+import { signOut } from '../lib/auth';
+import { clearCache } from '../lib/data';
+
+type Item = [string, any?];
+const GROUPS: [string, Item[]][] = [
+  ['Kampüs', [['Kampüs haritası', CampusMap], ['Yemekhane menüsü']]],
+  ['Akademik', [['Akademik Takvim', Calendar], ['Duyurular', Announcements], ['Ofis kayıtları'], ['Yeterlilik sonuçları'], ['Danışmanım']]],
+  ['Başvurular ve belgeler', [['Başvurular'], ['Etkinlik sistemi'], ['Araç işlemleri'], ['İlişik kesme']]],
+  ['Finans', [['Ücret bilgileri']]],
+  ['Kişisel ve destek', [['Kişisel bilgiler'], ['Sağlık raporları'], ['Yardım masası'], ['Onaylar']]],
+  ['Uygulama', [['Ayarlar', Settings]]],
+];
+// Henüz yapılmayan sayfalar "Eklenecek" olarak açılır.
+const go = (it: Item) => $navigateTo(it[1] || Stub, { props: it[1] ? {} : { title: it[0] } });
+async function logout() {
+  if (!(await Dialogs.confirm({ title: 'Çıkış yap', message: 'Oturumun kapatılsın mı?', okButtonText: 'Çıkış yap', cancelButtonText: 'Vazgeç' }))) return;
+  signOut(); clearCache();
+  $navigateTo(Login, { clearHistory: true, animated: false });
+}
+</script>

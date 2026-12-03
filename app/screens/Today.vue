@@ -3,7 +3,7 @@
     <StackLayout class="pb">
       <!-- Petekli başlık: cankovan HomeHeader.kt'den, selamlama "Hoş geldiniz, <ad>". -->
       <GridLayout class="kovan" rows="auto, auto">
-        <StackLayout row="0" padding="8 12 22 20">
+        <StackLayout row="0" padding="32 12 22 20">
           <GridLayout columns="52, *, 48" verticalAlignment="center">
             <GridLayout col="0" width="52" height="52" borderRadius="26" backgroundColor="#ffffff">
               <Image src="~/images/cankaya_logo.png" width="44" height="44" />

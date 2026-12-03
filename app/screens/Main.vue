@@ -1,12 +1,12 @@
 <template>
-  <Page actionBarHidden="true">
+  <Page actionBarHidden="true" @loaded="applySettings">
     <GridLayout rows="*, auto">
-      <!-- Sekmeler bir kez oluşur, v-show ile gizlenir: geçişte kaydırma konumu korunur. -->
-      <Today row="0" v-show="tab === 'today'" />
-      <Placeholder row="0" v-if="tab === 'prog'" title="Program" />
-      <Placeholder row="0" v-if="tab === 'notes'" title="Notlar" />
+      <!-- Sekmeler bir kez oluşur, visibility ile gizlenir (v-show bileşende çalışmıyor): kaydırma konumu korunur. -->
+      <Today row="0" :visibility="tab === 'today' ? 'visible' : 'collapse'" />
+      <Program row="0" :visibility="tab === 'prog' ? 'visible' : 'collapse'" />
+      <Notes row="0" :visibility="tab === 'notes' ? 'visible' : 'collapse'" />
       <Placeholder row="0" v-if="tab === 'mail'" title="Posta" />
-      <Placeholder row="0" v-if="tab === 'more'" title="Diğer" />
+      <More row="0" :visibility="tab === 'more' ? 'visible' : 'collapse'" />
 
       <GridLayout row="1" columns="*, *, *, *, *" class="tabbar">
         <StackLayout v-for="(t, i) in TABS" :key="t.id" :col="i" @tap="tab = t.id" :accessibilityLabel="t.label" accessibilityRole="tab">
@@ -16,12 +16,30 @@
           <Label :text="t.label" class="tab" :class="{ on: tab === t.id }" marginTop="3" />
         </StackLayout>
       </GridLayout>
+      <!-- Alttan açılan pencere (İstatistik vb.): arka plan karartılır, geri tuşu ya da dokunuş kapatır. -->
+      <GridLayout v-if="ui.sheet" rowSpan="2" rows="*, auto">
+        <StackLayout row="0" rowSpan="2" backgroundColor="#73000000" @tap="closeSheet" />
+        <GridLayout row="1" class="sheet" rows="auto, *">
+          <StackLayout row="0" @tap="closeSheet" padding="10 0 12 0"><StackLayout class="grab" /></StackLayout>
+          <ScrollView row="1"><StackLayout padding="0 16 24 16"><StatsSheet v-if="ui.sheet.kind === 'stats'" v-bind="ui.sheet.props" /></StackLayout></ScrollView>
+        </GridLayout>
+      </GridLayout>
+      <Label v-if="ui.toast" row="0" :text="ui.toast" class="toast" verticalAlignment="bottom" horizontalAlignment="center" textWrap="true" />
     </GridLayout>
   </Page>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'nativescript-vue';
+import { computed } from 'nativescript-vue';
+import { ui } from '../lib/nav';
+import Program from './Program.vue';
+import Notes from './Notes.vue';
+import More from './More.vue';
+import StatsSheet from '../components/StatsSheet.vue';
+import { applySettings } from '../lib/settings';
+import { closeSheet } from '../lib/nav';
+import { onMounted } from 'nativescript-vue';
+onMounted(() => setTimeout(applySettings, 0));
 import Today from './Today.vue';
 import Placeholder from './Placeholder.vue';
 import Icon from '../components/Icon.vue';
@@ -34,5 +52,5 @@ const TABS = [
   { id: 'mail', label: 'Posta', icon: 'mail' },
   { id: 'more', label: 'Diğer', icon: 'grid' },
 ];
-const tab = ref('today');
+const tab = computed({ get: () => ui.tab, set: v => (ui.tab = v) });
 </script>
