@@ -9,14 +9,16 @@ export function closeSheet() { ui.sheet = null; sheetBack?.(); sheetBack = null;
 export function openCourse(code: string) { ui.notesSeg = 'donem'; ui.openCourse = code; ui.tab = 'notes'; }
 
 // Geri tuşu: önce açık pencere/sayfa/ders kapanır, sonra Bugün'e dönülür; Bugün'de çıkış sorulur.
-import { Application, isAndroid, Dialogs } from '@nativescript/core';
+import { Application, isAndroid, Dialogs, Frame } from '@nativescript/core';
 const closers: (() => void)[] = [];
 /** Açılan pencere kendi kapatıcısını kaydeder; geri tuşu en üsttekini kapatır. Dönen fonksiyon kaydı siler. */
 export function onBack(close: () => void) { closers.push(close); return () => { const i = closers.indexOf(close); if (i >= 0) closers.splice(i, 1); }; }
 let asking = false;
 if (isAndroid) Application.android.on('activityBackPressed', (a: any) => {
+  if (closers.length) { a.cancel = true; closers.pop()!(); return; }
+  // İtilmiş bir sayfadaysak (Ayarlar, takvim, harita, ileti…) normal geri: o sayfa kapanır.
+  if (Frame.topmost()?.canGoBack()) return;
   a.cancel = true;
-  if (closers.length) { closers.pop()!(); return; }
   if (ui.openCourse) { ui.openCourse = ''; return; }
   if (ui.tab !== 'today') { ui.tab = 'today'; return; }
   if (asking) return; asking = true;

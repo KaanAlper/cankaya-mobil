@@ -12,7 +12,7 @@
               <Label text="Çankaya" class="brand" />
               <Label text="Üniversitesi" class="brand2" />
             </StackLayout>
-            <Label col="2" text="KA" class="mono" verticalAlignment="center" />
+            <Label col="2" :text="initials" class="mono" verticalAlignment="center" @tap="accountMenu" accessibilityLabel="Hesap menüsü" />
           </GridLayout>
           <Label class="hello" textWrap="false">
             <FormattedString>
@@ -138,9 +138,25 @@ import { dark } from '../lib/theme';
 import { $navigateTo } from 'nativescript-vue';
 import { ui } from '../lib/nav';
 import Stub from './pages/Stub.vue';
+import Settings from './pages/Settings.vue';
+import Login from './Login.vue';
+import { Dialogs } from '@nativescript/core';
+import { signOut } from '../lib/auth';
+import { clearCache } from '../lib/data';
+import { clearMailCreds } from '../lib/mail';
 import Calendar from './pages/Calendar.vue';
 import Announcements from './pages/Announcements.vue';
 const go = (c: any, props?: any) => $navigateTo(c, { props });
+const initials = computed(() => `${state.summary.profile.ad[0] || ''}${state.summary.profile.soyad[0] || ''}`.toLocaleUpperCase('tr'));
+// Hesap menüsü: ad, Ayarlar, Çıkış yap (cankovan'daki gibi).
+async function accountMenu() {
+  const p = state.summary.profile;
+  const r = await Dialogs.action({ title: `${p.ad} ${p.soyad}`, cancelButtonText: 'Vazgeç', actions: ['Ayarlar', 'Çıkış yap'] });
+  if (r === 'Ayarlar') $navigateTo(Settings);
+  if (r === 'Çıkış yap' && (await Dialogs.confirm({ title: 'Çıkış yap', message: 'Oturumun kapatılsın mı?', okButtonText: 'Çıkış yap', cancelButtonText: 'Vazgeç' }))) {
+    signOut(); clearCache(); clearMailCreds(); $navigateTo(Login, { clearHistory: true, animated: false });
+  }
+}
 const toExams = () => { ui.progSeg = 'sinav'; ui.tab = 'prog'; };
 
 // Yemekhane Excel'indeki biçim: ad + kalori, Salatabar ayrı grup. Kaynak bağlanana kadar örnek.
