@@ -26,3 +26,6 @@ typings/
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+
+# Geliştirme için gerçek öğrenci verisi: asla commit edilmez
+app/dev/

@@ -1,0 +1,171 @@
+<template>
+  <ScrollView>
+    <StackLayout class="pb">
+      <!-- Petekli başlık: cankovan HomeHeader.kt'den, selamlama "Hoş geldiniz, <ad>". -->
+      <GridLayout class="kovan" rows="auto, auto">
+        <Image src="~/images/honeycomb.png" stretch="aspectFill" horizontalAlignment="right" rowSpan="2" opacity="1" />
+        <StackLayout row="0" padding="8 12 22 20">
+          <GridLayout columns="52, *, 48" verticalAlignment="center">
+            <GridLayout col="0" width="52" height="52" borderRadius="26" backgroundColor="#ffffff">
+              <Image src="~/images/cankaya_logo.png" width="44" height="44" />
+            </GridLayout>
+            <StackLayout col="1" marginLeft="12" verticalAlignment="center">
+              <Label text="Çankaya" class="brand" />
+              <Label text="Üniversitesi" class="brand2" />
+            </StackLayout>
+            <Label col="2" text="KA" class="mono" verticalAlignment="center" />
+          </GridLayout>
+          <Label class="hello" textWrap="false">
+            <FormattedString>
+              <Span text="Hoş geldiniz, " />
+              <Span :text="s.ad" fontFamily="Onest-Medium" />
+            </FormattedString>
+          </Label>
+          <GridLayout columns="*, auto" marginTop="6">
+            <Label col="0" :text="dateLine" class="date" marginTop="0" />
+            <Label col="1" class="stat num">
+              <FormattedString>
+                <Span :text="fmt(s.cum_gpa)" fontFamily="Onest-SemiBold" color="#f2f2f2" fontSize="15" />
+                <Span text=" GNO   " />
+                <Span :text="`${rank.sira}/${rank.mevcut}`" fontFamily="Onest-SemiBold" color="#f2f2f2" fontSize="15" />
+                <Span text=" sıra" />
+              </FormattedString>
+            </Label>
+          </GridLayout>
+        </StackLayout>
+        <StackLayout row="1" class="stripe" />
+      </GridLayout>
+
+      <StackLayout class="gutter">
+        <!-- Şimdi / sıradaki / bitti -->
+        <StackLayout v-if="cur" class="now" :style="{ backgroundColor: cc(cur.code).bg }">
+          <Label :text="`ŞİMDİ · ${cur.count} DERS SAATİ`" class="lbl" :style="{ color: cc(cur.code).ink }" />
+          <Label :text="courseName(cur.code)" class="name" textWrap="true" />
+          <Label :text="cur.places.map(place).join(' · ')" class="place" textWrap="true" />
+          <Label :text="`${cur.code} · Şube ${cur.sec} · ${slot(cur.start)}'de başladı`" class="meta" :style="{ color: cc(cur.code).ink }" />
+        </StackLayout>
+        <StackLayout v-else-if="upNext" class="now" :style="{ backgroundColor: cc(upNext.code).bg }">
+          <Label :text="`SIRADAKİ · ${slot(upNext.start)}`" class="lbl" :style="{ color: cc(upNext.code).ink }" />
+          <Label :text="courseName(upNext.code)" class="name" textWrap="true" />
+          <Label :text="upNext.places.map(place).join(' · ')" class="place" textWrap="true" />
+          <Label :text="`${upNext.code} · Şube ${upNext.sec} · ${upNext.count} ders saati`" class="meta" :style="{ color: cc(upNext.code).ink }" />
+        </StackLayout>
+        <Label v-else :text="todayBlocks.length ? 'Bugünkü derslerin bitti.' : 'Bugün dersin yok.'" class="card muted" />
+
+        <template v-if="later.length">
+          <Label :text="laterLabel" class="h2" />
+          <StackLayout class="list">
+            <GridLayout v-for="(b, i) in later" :key="b.label + b.start" columns="52, *" class="row" :class="{ last: i === later.length - 1 }">
+              <Label col="0" :text="slot(b.start)" class="time num" />
+              <StackLayout col="1">
+                <Label :text="courseName(b.code)" class="t" textWrap="true" />
+                <Label textWrap="true" class="s">
+                  <FormattedString>
+                    <Span :text="` ${b.code} `" :backgroundColor="cc(b.code).bg" :color="cc(b.code).ink" fontFamily="Onest-SemiBold" fontSize="12" />
+                    <Span :text="`  ${b.places.map(place).join(' · ')} · ${b.count} saat${b.with.length ? ' · Aynı saatte ' + b.with.join(', ') : ''}`" />
+                  </FormattedString>
+                </Label>
+              </StackLayout>
+            </GridLayout>
+          </StackLayout>
+        </template>
+
+        <template v-if="nextExam">
+          <Label text="Yaklaşan sınav" class="h2" />
+          <GridLayout class="card" columns="*, auto">
+            <StackLayout col="0">
+              <Label :text="courseName(nextExam.course_code)" class="t" textWrap="true" />
+              <Label textWrap="true" class="s">
+                <FormattedString>
+                  <Span :text="` ${nextExam.course_code} `" :backgroundColor="cc(nextExam.course_code).bg" :color="cc(nextExam.course_code).ink" fontFamily="Onest-SemiBold" fontSize="12" />
+                  <Span :text="`  ${examType(nextExam.exam_no, nextExam.description)}`" fontFamily="Onest-SemiBold" />
+                  <Span :text="` · ${examPlaces(nextExam.places)}`" />
+                </FormattedString>
+              </Label>
+            </StackLayout>
+            <StackLayout col="1" marginLeft="12">
+              <Label :text="rel(nextExam.date)" class="t" textAlignment="right" />
+              <Label :text="`${nextExam.start_time}–${nextExam.end_time}`" class="s num" textAlignment="right" />
+            </StackLayout>
+          </GridLayout>
+        </template>
+
+        <GridLayout columns="*, auto" class="h2">
+          <Label col="0" text="Yemekhane Menüsü" class="h2" margin="0" />
+          <Label col="1" text="Örnek menü" class="tag" />
+        </GridLayout>
+        <StackLayout class="list">
+          <template v-for="(m, i) in MENU" :key="i">
+            <GridLayout v-if="m[0] === null" columns="*, auto" class="sub-h">
+              <Label col="0" :text="String(m[1]).toLocaleUpperCase('tr')" />
+              <Label col="1" v-if="i === 0" text="KALORİ" />
+            </GridLayout>
+            <GridLayout v-else columns="*, auto" class="row" :class="{ last: i === MENU.length - 1 }" padding="9 0">
+              <Label col="0" :text="m[0]" />
+              <Label col="1" :text="String(m[1])" class="muted num" />
+            </GridLayout>
+          </template>
+        </StackLayout>
+
+        <Label text="Akademik Takvim" class="h2" />
+        <StackLayout class="list">
+          <GridLayout v-for="(it, i) in cal" :key="it.name + it.start" columns="56, *" class="row" :class="{ last: i === cal.length - 1 }">
+            <Label col="0" :text="dShort(it.start)" class="time num" />
+            <StackLayout col="1">
+              <Label :text="it.name" class="t" textWrap="true" />
+              <Label :text="it.end && it.end !== it.start ? `${dLong(it.start)} – ${dLong(it.end)}` : rel(it.start)" class="s" />
+            </StackLayout>
+          </GridLayout>
+        </StackLayout>
+
+        <Label text="Duyurular" class="h2" />
+        <StackLayout class="list">
+          <StackLayout v-for="(a, i) in state.announcements.slice(0, 3)" :key="i" class="row" :class="{ last: i === 2 }">
+            <Label :text="a.subject" class="t" textWrap="true" />
+            <Label :text="dLong(a.date)" class="s num" />
+          </StackLayout>
+        </StackLayout>
+      </StackLayout>
+    </StackLayout>
+  </ScrollView>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'nativescript-vue';
+import { state, blocks, bStart, bEnd, courseName } from '../lib/data';
+import { GUN, AY, fmt, slot, place, rel, dLong, dShort, today, examType, courseColors } from '../lib/format';
+import { dark } from '../lib/theme';
+
+// Yemekhane Excel'indeki biçim: ad + kalori, Salatabar ayrı grup. Kaynak bağlanana kadar örnek.
+const MENU: [string | null, string | number][] = [[null, 'Ana menü'], ['Mercimek çorba', 136], ['Kıymalı patates oturtma', 371], ['Şehriye pilav', 270], [null, 'Salatabar'], ['Ege salata', 105], ['Supangle', 247]];
+
+const now = new Date();
+const minsNow = now.getHours() * 60 + now.getMinutes();
+const day = now.getDay();
+const s = computed(() => state.summary.profile);
+const rank = computed(() => state.summary.rank);
+const dateLine = `${now.getDate()} ${AY[now.getMonth()]} ${GUN[day]}`;
+const cc = (code: string) => courseColors(code, dark.value);
+
+const todayBlocks = computed(() => (day >= 1 && day <= 5 ? blocks(day) : []));
+const cur = computed(() => todayBlocks.value.find(b => bStart(b) <= minsNow && minsNow < bEnd(b)));
+const nextToday = computed(() => todayBlocks.value.filter(b => bStart(b) > minsNow));
+const upNext = computed(() => (!cur.value && nextToday.value.length ? nextToday.value[0] : null));
+// Bugünün dersi kalmadıysa bir sonraki okul günü gösterilir.
+const later = computed(() => {
+  if (cur.value) return nextToday.value;
+  if (upNext.value) return nextToday.value.slice(1);
+  const nd = day >= 5 || day === 0 ? 1 : day + 1;
+  return blocks(nd);
+});
+const laterLabel = computed(() => (cur.value || upNext.value ? 'Sonra' : day >= 5 || day === 0 ? 'Pazartesi' : 'Yarın'));
+
+const nextExam = computed(() => [...state.exams].filter(e => e.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0]);
+const examPlaces = (p: string[]) => (p.length === 0 ? 'Salon henüz açıklanmadı' : p.length <= 2 ? p.map(place).join(', ') : `${place(p[0])} ve ${p.length - 1} salon daha`);
+const cal = computed(() => (state.calendar.semesters.find((x: any) => x.current)?.items || []).filter((i: any) => (i.end || i.start) >= today()).slice(0, 3));
+</script>
+
+<style scoped>
+.gutter { padding: 16 16 0 16; }
+.pb { padding-bottom: 24; }
+</style>

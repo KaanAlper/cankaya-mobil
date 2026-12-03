@@ -1,5 +1,9 @@
-import { createApp } from 'nativescript-vue'
+import { createApp } from 'nativescript-vue';
+import { loadDevSnapshot } from './lib/data';
+import './lib/theme';
+import App from './App.vue';
 
-import Home from './components/Home.vue'
+// Giriş bağlanana kadar geliştirme kopyası (app/dev, git'e girmez).
+loadDevSnapshot();
 
-createApp(Home).start()
+createApp(App).start();

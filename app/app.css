@@ -1,6 +1,98 @@
-@import "tailwindcss";
-
-ActionBar {
-    background-color: #65adf1;
-    color: white;
+/* Tasarım değişkenleri: prototipteki token'lar (açık tema). Koyu tema .ns-dark altında. */
+.ns-root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --soft: #f4f4f4;
+  --edge: #e5e5e5;
+  --sunken: #f0f0f0;
+  --thumb: #ffffff;
+  --fg: #111111;
+  --muted: #666666;
+  --faint: #999999;
+  --line: #e3e3e3;
+  --ok: #1d7a45;
+  --mid: #9a7200;
+  --warn: #c25a00;
+  --bad: #c42b31;
+  --acc: #FFC20E;
+  --acc-ink: #111111;
+  --acc-text: #7c6000;
+  --hdr-bg: #111111;
+  --hdr-ink: #f2f2f2;
+  --hdr-muted: #b5b5b5;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: "Onest-Regular";
+  font-size: 15;
 }
+.ns-dark {
+  --bg: #0b0b0b;
+  --surface: #1a1a1a;
+  --soft: #1a1a1a;
+  --edge: #1a1a1a;
+  --sunken: #242424;
+  --thumb: #333333;
+  --fg: #f2f2f2;
+  --muted: #a3a3a3;
+  --faint: #737373;
+  --line: #2c2c2c;
+  --ok: #5fd08f;
+  --mid: #f5c84a;
+  --warn: #ff9a45;
+  --bad: #ff6b70;
+  --acc-text: #FFC20E;
+}
+
+Page { background-color: var(--bg); }
+
+/* Yazı ağırlıkları: her ağırlık ayrı dosya (fonts/Onest-*.ttf). */
+.w5 { font-family: "Onest-Medium"; }
+.w6 { font-family: "Onest-SemiBold"; }
+.w7 { font-family: "Onest-Bold"; }
+
+.h1 { font-size: 30; font-family: "Onest-Bold"; color: var(--fg); }
+.h2 { font-size: 13; font-family: "Onest-SemiBold"; color: var(--muted); margin: 24 2 8 2; }
+.t { font-size: 15; font-family: "Onest-Medium"; color: var(--fg); }
+.s { font-size: 13; color: var(--muted); }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Kartlar ve listeler: açık temada beyaz + ince çerçeve, koyu temada zemin farkı. */
+.card { background-color: var(--surface); border-radius: 14; border-width: 1; border-color: var(--edge); padding: 14; }
+.list { background-color: var(--surface); border-radius: 14; border-width: 1; border-color: var(--edge); padding: 0 14; }
+.list.soft { background-color: var(--soft); border-width: 0; }
+.row { padding: 12 0; border-bottom-width: 1; border-color: var(--line); }
+.row.last { border-bottom-width: 0; }
+
+.chip { font-size: 12; font-family: "Onest-SemiBold"; padding: 2 7; border-radius: 6; }
+.tag { font-size: 12; font-family: "Onest-SemiBold"; padding: 1 6; border-radius: 5; background-color: var(--sunken); color: var(--muted); }
+.tag.acc { background-color: var(--acc); color: var(--acc-ink); }
+
+/* Petekli başlık */
+.kovan { background-color: var(--hdr-bg); border-radius: 0 0 32 32; }
+.kovan .brand { font-size: 16; font-family: "Onest-Bold"; color: var(--hdr-ink); }
+.kovan .brand2 { font-size: 16; font-family: "Onest-Bold"; color: var(--hdr-muted); margin-top: 3; }
+.kovan .hello { font-size: 22; color: var(--hdr-ink); margin-top: 16; }
+.kovan .date { font-size: 14; color: var(--hdr-muted); margin-top: 6; }
+.kovan .stat { font-size: 13; color: var(--hdr-muted); }
+.kovan .stripe { background-color: var(--acc); height: 4; }
+.mono { width: 40; height: 40; border-radius: 20; background-color: var(--acc); color: var(--acc-ink); font-size: 14; font-family: "Onest-Medium"; text-align: center; }
+
+/* Sekme çubuğu */
+.tabbar { background-color: var(--bg); border-top-width: 1; border-color: var(--line); padding: 6 6 4 6; }
+.tab { font-size: 12; font-family: "Onest-Medium"; color: var(--muted); text-align: center; }
+.tab.on { color: var(--fg); }
+.tabic { width: 52; height: 30; border-radius: 15; horizontal-align: center; }
+.tabic.on { background-color: var(--acc); }
+
+/* Şimdi kartı */
+.now { border-radius: 14; padding: 16; }
+.now .lbl { font-size: 12; font-family: "Onest-SemiBold"; letter-spacing: 0.06; }
+.now .name { font-size: 22; font-family: "Onest-Bold"; color: var(--fg); margin-top: 6; }
+.now .place { font-size: 15; color: var(--fg); margin-top: 2; }
+.now .meta { font-size: 13; margin-top: 10; }
+
+.time { width: 52; font-family: "Onest-SemiBold"; color: var(--fg); }
+.grade { font-size: 18; font-family: "Onest-Bold"; text-align: right; }
+.sub-h { font-size: 12; font-family: "Onest-SemiBold"; color: var(--muted); letter-spacing: 0.04; padding: 12 0 4 0; }
