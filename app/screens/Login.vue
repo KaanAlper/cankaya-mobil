@@ -39,6 +39,9 @@ import { ref, $navigateTo } from 'nativescript-vue';
 import { passwordLogin } from '../lib/auth';
 import { refreshAll } from '../lib/data';
 import Main from './Main.vue';
+import { Dialogs } from '@nativescript/core';
+import { settings, setSetting } from '../lib/settings';
+import { biometricAvailable, verifyBiometric } from '../lib/biometric';
 
 const username = ref('');
 const password = ref('');
@@ -57,6 +60,12 @@ async function go() {
     await passwordLogin(username.value.trim(), password.value);
     password.value = '';
     await refreshAll().catch(() => {});
+    // İlk girişten sonra bir kez sorulur; cevap Ayarlar > Güvenlik'ten değiştirilebilir.
+    if (!settings.biometricAsked && (await biometricAvailable())) {
+      const ok = await Dialogs.confirm({ title: 'Biyometrik giriş', message: 'Bundan sonra uygulamayı parmak izi ya da yüzünle açmak ister misin?', okButtonText: 'Aç', cancelButtonText: 'Şimdi değil' });
+      setSetting('biometricAsked', true);
+      if (ok && (await verifyBiometric())) setSetting('biometric', true);
+    }
     $navigateTo(Main, { clearHistory: true, animated: false });
   } catch (e: any) {
     error.value = e?.message || 'Giriş yapılamadı';

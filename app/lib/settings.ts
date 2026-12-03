@@ -17,6 +17,8 @@ export const settings = reactive({
   notifExam: ApplicationSettings.getBoolean('notifExam', true),
   notifClass: ApplicationSettings.getBoolean('notifClass', true),
   notifMail: ApplicationSettings.getBoolean('notifMail', true),
+  biometric: ApplicationSettings.getBoolean('biometric', false),
+  biometricAsked: ApplicationSettings.getBoolean('biometricAsked', false),
 });
 
 export function setSetting(k: keyof typeof settings, v: any) {

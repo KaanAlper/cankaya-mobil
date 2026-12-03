@@ -15,6 +15,13 @@
               <Label :text="a.name" class="s" textAlignment="center" marginTop="6" :class="{ w6: settings.accent === a.id }" />
             </StackLayout>
           </GridLayout>
+          <Label text="Güvenlik" class="h2" />
+          <StackLayout class="list">
+            <GridLayout columns="*, auto" class="row last">
+              <StackLayout col="0"><Label text="Biyometrik giriş" class="t" /><Label :text="bioOk ? 'Uygulama açılırken parmak izi ya da yüz doğrulaması' : 'Bu cihazda parmak izi ya da yüz tanıma ayarlı değil'" class="s" textWrap="true" /></StackLayout>
+              <Switch col="1" :checked="settings.biometric" :isEnabled="bioOk" @checkedChange="toggleBio" />
+            </GridLayout>
+          </StackLayout>
           <Label text="Bildirimler" class="h2" />
           <StackLayout class="list">
             <GridLayout v-for="(n, i) in NOTIFS" :key="n[0]" columns="*, auto" class="row" :class="{ last: i === NOTIFS.length - 1 }">
@@ -34,5 +41,10 @@
 import PageHead from '../../components/PageHead.vue';
 import Seg from '../../components/Seg.vue';
 import { settings, setSetting, ACCENTS } from '../../lib/settings';
+import { ref } from 'nativescript-vue';
+import { biometricAvailable, verifyBiometric } from '../../lib/biometric';
+const bioOk = ref(false); biometricAvailable().then(v => (bioOk.value = v));
+// Açarken bir kez doğrulanır (yanlışlıkla açılıp kilitlenmesin).
+async function toggleBio(e: any) { if (e.value === settings.biometric) return; if (e.value && !(await verifyBiometric())) { e.object.checked = false; return; } setSetting('biometric', e.value); }
 const NOTIFS = [['notifExam', 'Sınav hatırlatması', 'Sınavdan 1 gün ve 1 saat önce'], ['notifClass', 'Ders hatırlatması', 'Ders başlamadan 10 dakika önce'], ['notifMail', 'Yeni posta', 'Gelen kutusuna ileti düşünce']];
 </script>
