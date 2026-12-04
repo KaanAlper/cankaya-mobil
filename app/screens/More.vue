@@ -36,6 +36,7 @@ import { signOut } from '../lib/auth';
 import { clearCache } from '../lib/data';
 import { clearCreds } from '../lib/creds';
 import { vaultClear } from '../lib/vault';
+import { cancelNotifications } from '../lib/notify';
 
 type Item = [string, any?];
 const GROUPS: [string, Item[]][] = [
@@ -50,7 +51,7 @@ const GROUPS: [string, Item[]][] = [
 const go = (it: Item) => it[1] ? $navigateTo(it[1]) : PAGES[it[0]] ? $navigateTo(InfoPage, { props: { title: it[0] } }) : $navigateTo(Stub, { props: { title: it[0] } });
 async function logout() {
   if (!(await Dialogs.confirm({ title: t('account.signOut'), message: t('account.signOutQuestion'), okButtonText: t('account.signOut'), cancelButtonText: t('common.cancel') }))) return;
-  signOut(); clearCache(); clearCreds(); vaultClear();
+  signOut(); clearCache(); clearCreds(); vaultClear(); cancelNotifications();
   $navigateTo(Login, { clearHistory: true, animated: false });
 }
 </script>

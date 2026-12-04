@@ -60,6 +60,16 @@ import { applySettings, accentInk } from '../lib/settings';
 import { closeSheet } from '../lib/nav';
 import { onMounted } from 'nativescript-vue';
 onMounted(() => setTimeout(applySettings, 0));
+// Hatırlatmalar: veri, ayar ya da dil değişince baştan kurulur (kısa gecikmeyle tek sefer).
+import { watch } from 'nativescript-vue';
+import { state } from '../lib/data';
+import { settings } from '../lib/settings';
+import { i18n } from '../lib/i18n';
+import { rescheduleNotifications } from '../lib/notify';
+let rs: any;
+const reschedule = () => { clearTimeout(rs); rs = setTimeout(rescheduleNotifications, 1500); };
+onMounted(reschedule);
+watch([() => state.exams, () => state.schedule, () => settings.notifExam, () => settings.notifClass, () => i18n.lang], reschedule);
 // Pencere alttan kayarak açılır, arka plan yavaşça kararır.
 import { ref as vref } from 'nativescript-vue';
 import { sheetIn, sheetOut, sheetPan } from '../lib/sheet';

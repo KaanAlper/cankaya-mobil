@@ -456,6 +456,12 @@ export const tr = {
     unofficial: "Bilgi amaçlıdır, resmî transkript yerine geçmez.",
     year: "{n}. sınıf",
   },
+  notify: {
+    channel: "Hatırlatmalar",
+    classSoon: "10 dk sonra: {course} ({time})",
+    examInHour: "1 saat sonra sınav: {course} ({code})",
+    examTomorrow: "Yarın sınav: {course} ({code})",
+  },
   program: {
     classes: "Ders programı",
     doneExams: "Tamamlanan sınavlar",
@@ -475,8 +481,6 @@ export const tr = {
       classDesc: "Ders başlamadan 10 dakika önce",
       exam: "Sınav hatırlatması",
       examDesc: "Sınavdan 1 gün ve 1 saat önce",
-      mail: "Yeni posta",
-      mailDesc: "Gelen kutusuna ileti düşünce",
     },
     notifications: "Bildirimler",
     security: "Güvenlik",

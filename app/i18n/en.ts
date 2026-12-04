@@ -456,6 +456,12 @@ export const en: Dict = {
     unofficial: "For information only; not an official transcript.",
     year: "Year {n}",
   },
+  notify: {
+    channel: "Reminders",
+    classSoon: "In 10 min: {course} ({time})",
+    examInHour: "Exam in 1 hour: {course} ({code})",
+    examTomorrow: "Exam tomorrow: {course} ({code})",
+  },
   program: {
     classes: "Class schedule",
     doneExams: "Completed exams",
@@ -475,8 +481,6 @@ export const en: Dict = {
       classDesc: "10 minutes before class starts",
       exam: "Exam reminder",
       examDesc: "1 day and 1 hour before an exam",
-      mail: "New mail",
-      mailDesc: "When a message arrives in the inbox",
     },
     notifications: "Notifications",
     security: "Security",

@@ -54,5 +54,5 @@ async function toggleBio(e: any) {
   try { if (!c) throw 0; await vaultSave(c); setSetting('biometric', true); }
   catch { e.object.checked = false; }
 }
-const NOTIFS = [['notifExam', 'settings.notif.exam', 'settings.notif.examDesc'], ['notifClass', 'settings.notif.class', 'settings.notif.classDesc'], ['notifMail', 'settings.notif.mail', 'settings.notif.mailDesc']];
+const NOTIFS = [['notifExam', 'settings.notif.exam', 'settings.notif.examDesc'], ['notifClass', 'settings.notif.class', 'settings.notif.classDesc']];
 </script>
