@@ -1,6 +1,6 @@
 <template>
   <Page actionBarHidden="true" @loaded="applySettings">
-    <GridLayout rows="*, auto">
+    <GridLayout rows="*, auto" @loaded="e => { setPopRoot(e.object); }" @layoutChanged="e => (popRootH = e.object.getActualSize().height)">
       <!-- Sekmeler bir kez oluşur, visibility ile gizlenir (v-show bileşende çalışmıyor): kaydırma konumu korunur. -->
       <Today row="0" :visibility="tab === 'today' ? 'visible' : 'collapse'" />
       <Program row="0" :visibility="tab === 'prog' ? 'visible' : 'collapse'" />
@@ -24,6 +24,19 @@
           <ScrollView row="1"><StackLayout padding="0 16 24 16"><StatsSheet v-if="ui.sheet.kind === 'stats'" v-bind="ui.sheet.props" /></StackLayout></ScrollView>
         </GridLayout>
       </GridLayout>
+      <!-- Satırın altında açılan liste (openPopover): dışına dokununca ya da geri tuşuyla kapanır. -->
+      <GridLayout v-if="pop.open" row="0">
+        <StackLayout @tap="closePopover" />
+        <StackLayout class="pop" horizontalAlignment="left" :verticalAlignment="pop.above ? 'bottom' : 'top'"
+          :marginLeft="pop.x" :marginTop="pop.above ? 0 : pop.top" :marginBottom="pop.above ? popRootH - pop.anchorY + 6 : 0" @loaded="popIn">
+          <Label :text="pop.title" class="s w6" padding="12 16 6 16" />
+          <ScrollView :maxHeight="Math.max(120, pop.maxH - 50)">
+            <StackLayout padding="0 0 8 0">
+              <Label v-for="(it, i) in pop.items" :key="i" :text="it" class="popi" textWrap="true" />
+            </StackLayout>
+          </ScrollView>
+        </StackLayout>
+      </GridLayout>
       <Label v-if="ui.toast" row="0" :text="ui.toast" class="toast" verticalAlignment="bottom" horizontalAlignment="center" textWrap="true" />
     </GridLayout>
   </Page>
@@ -32,7 +45,7 @@
 <script setup lang="ts">
 import { computed } from 'nativescript-vue';
 import { t } from '../lib/i18n';
-import { ui } from '../lib/nav';
+import { ui, pop, closePopover, setPopRoot } from '../lib/nav';
 import Program from './Program.vue';
 import Notes from './Notes.vue';
 import More from './More.vue';
@@ -46,6 +59,8 @@ import { ref as vref } from 'nativescript-vue';
 import { sheetIn, sheetOut, sheetPan } from '../lib/sheet';
 const sheetV = vref<any>(null), scrim = vref<any>(null);
 const dismiss = () => sheetOut(sheetV.value?.nativeView, scrim.value?.nativeView, closeSheet);
+const popRootH = vref(0);
+function popIn(e: any) { const v = e.object; v.opacity = 0; v.scaleX = 0.94; v.scaleY = 0.94; v.originX = 0; v.originY = pop.above ? 1 : 0; v.animate({ opacity: 1, scale: { x: 1, y: 1 }, duration: 140, curve: 'easeOut' }); }
 function fadeIn(e: any) { const v = e.object; v.opacity = 0; v.animate({ opacity: 1, duration: 200 }); }
 import Today from './Today.vue';
 import Mail from './Mail.vue';
@@ -61,3 +76,8 @@ const TABS = [
 ];
 const tab = computed({ get: () => ui.tab, set: v => (ui.tab = v) });
 </script>
+
+<style scoped>
+.pop { background-color: var(--surface); border-radius: 12; border-width: 1; border-color: var(--edge); width: 280; box-shadow: 0 4 14 rgba(0,0,0,0.3); }
+.popi { font-size: 15; padding: 9 16; color: var(--fg); }
+</style>

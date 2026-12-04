@@ -80,9 +80,13 @@
                 <FormattedString>
                   <Span :text="` ${nextExam.course_code} `" :backgroundColor="cc(nextExam.course_code).bg" :color="cc(nextExam.course_code).ink" fontFamily="Onest-SemiBold" fontSize="12" />
                   <Span :text="`  ${examType(nextExam.exam_no, nextExam.description)}`" fontFamily="Onest-SemiBold" />
-                  <Span :text="` · ${examPlaces(nextExam.places)}`" />
                 </FormattedString>
               </Label>
+              <GridLayout v-if="nextExam.places.length > 2" columns="*, auto" @tap="ev => openPopover(ev.object, t('exam.allRooms', { count: nextExam.places.length }), nextExam.places.map(place))">
+                <Label col="0" :text="examPlaces(nextExam.places)" class="s" textWrap="true" />
+                <Icon col="1" name="down" :size="16" class="faint" verticalAlignment="top" marginLeft="4" />
+              </GridLayout>
+              <Label v-else :text="examPlaces(nextExam.places)" class="s" textWrap="true" />
             </StackLayout>
             <StackLayout col="1" marginLeft="12">
               <Label :text="rel(nextExam.date)" class="t" textAlignment="right" />
@@ -150,7 +154,7 @@ import { state, blocks, bStart, bEnd, courseName } from '../lib/data';
 import { GUN, AY, dm, fmt, slot, place, rel, dLong, dShort, today, examType, courseColors } from '../lib/format';
 import { dark } from '../lib/theme';
 import { $navigateTo, ref } from 'nativescript-vue';
-import { ui, onBack } from '../lib/nav';
+import { ui, onBack, openPopover } from '../lib/nav';
 import Stub from './pages/Stub.vue';
 import Settings from './pages/Settings.vue';
 import Login from './Login.vue';
@@ -181,6 +185,7 @@ const toExams = () => { ui.progSeg = 'sinav'; ui.tab = 'prog'; };
 
 import { MENU } from '../lib/menu';
 import MenuPage from './pages/MenuPage.vue';
+import Icon from '../components/Icon.vue';
 
 const now = new Date();
 const minsNow = now.getHours() * 60 + now.getMinutes();

@@ -133,6 +133,7 @@ export const en: Dict = {
     yesterday: "Yesterday",
   },
   exam: {
+    allRooms: "Exam rooms ({count})",
     exam: "Exam",
     final: "Final",
     makeup: "Make-up",

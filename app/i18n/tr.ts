@@ -133,6 +133,7 @@ export const tr = {
     yesterday: "Dün",
   },
   exam: {
+    allRooms: "Sınav salonları ({count})",
     exam: "Sınav",
     final: "Final",
     makeup: "Mazeret",

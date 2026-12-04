@@ -7,6 +7,23 @@ export function toast(msg: string) { ui.toast = msg; clearTimeout(toastTimer); t
 let sheetBack: null | (() => void) = null;
 export function openSheet(kind: string, props?: any) { ui.sheet = { kind, props }; sheetBack?.(); sheetBack = onBack(closeSheet); }
 export function closeSheet() { ui.sheet = null; sheetBack?.(); sheetBack = null; }
+// Bir satırın altında açılan küçük liste (ör. sınavın bütün salonları). Main.vue çizer.
+export const pop = reactive({ open: false, x: 0, top: 0, maxH: 0, above: false, title: '', items: [] as string[] });
+let popRoot: any = null, popBack: null | (() => void) = null;
+export const setPopRoot = (v: any) => { popRoot = v; };
+export function openPopover(anchor: any, title: string, items: string[]) {
+  if (!popRoot || !anchor) return;
+  const p = anchor.getLocationRelativeTo(popRoot), a = anchor.getActualSize(), r = popRoot.getActualSize();
+  const below = r.height - (p.y + a.height) - 90; // alttaki sekme çubuğu payı
+  pop.above = below < 220 && p.y > below;
+  pop.x = Math.max(12, Math.min(p.x, r.width - 292));
+  pop.top = pop.above ? 0 : p.y + a.height + 6;
+  pop.maxH = pop.above ? p.y - 20 : below;
+  pop.title = title; pop.items = items; pop.open = true;
+  popBack?.(); popBack = onBack(closePopover);
+  (pop as any).anchorY = p.y; // yukarıda açılırken alt kenar bu çizgiye hizalanır
+}
+export function closePopover() { pop.open = false; popBack?.(); popBack = null; }
 export function openCourse(code: string) { ui.notesSeg = 'donem'; ui.openCourse = code; ui.tab = 'notes'; }
 
 // Geri tuşu: önce açık pencere/sayfa/ders kapanır, sonra Bugün'e dönülür; Bugün'de çıkış sorulur.
