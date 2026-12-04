@@ -46,7 +46,22 @@ for e in els + [x for x in env['elements'] if x['id'] not in campus_ids]:
         if kind and len(c) > 2:
             if c[0] != c[-1]: c.append(c[0])
             areas.append({'type': 'Feature', 'properties': {'kind': kind}, 'geometry': {'type': 'Polygon', 'coordinates': [c]}})
-named = [p for f in bld if f['properties'].get('title') for p in f['geometry']['coordinates'][0]]
+# OSM'de eksik olanlar (kullanıcının gösterdiği kampüs haritasına göre; OSM'ye girilene kadar):
+# N Blok (Mühendislik, EE): OSM'de çizilmemiş. L, M, N eşit aralıklı paralel sıralar; N, M'nin şekli L→M aralığı
+#   kadar güneye kaydırılarak YAKLAŞIK çizilir.
+# Hazırlık Ek Bina: OSM'de Hazırlık Okulu ile tek şekil (way 422791192); kuzeybatı kolunun (köşe 4,5,6,9) ortasına işaret.
+by_code = {f['properties'].get('code'): f for f in bld if f['properties'].get('code')}
+if 'N' not in by_code and 'L' in by_code and 'M' in by_code:
+    L, M = by_code['L']['properties'], by_code['M']['properties']
+    dx, dy = M['cx'] - L['cx'], M['cy'] - L['cy']
+    ring = [[round(x + dx, 6), round(y + dy, 6)] for x, y in by_code['M']['geometry']['coordinates'][0]]
+    bld.append({'type': 'Feature', 'properties': {'code': 'N', 'name': 'Mühendislik Fakültesi', 'title': 'N Blok', 'cx': round(M['cx'] + dx, 6), 'cy': round(M['cy'] + dy, 6), 'approx': 1}, 'geometry': {'type': 'Polygon', 'coordinates': [ring]}})
+haz = next((e for e in els if e.get('id') == 422791192), None)
+if haz:
+    g = haz['geometry']; k = [g[i] for i in (4, 5, 6, 9)]
+    bld.append({'type': 'Feature', 'properties': {'code': '', 'name': 'Hazırlık Ek Bina', 'title': 'Hazırlık Ek Bina', 'cx': round(sum(p['lon'] for p in k) / 4, 6), 'cy': round(sum(p['lat'] for p in k) / 4, 6)},
+                'geometry': {'type': 'Point', 'coordinates': [round(sum(p['lon'] for p in k) / 4, 6), round(sum(p['lat'] for p in k) / 4, 6)]}})
+named = [p for f in bld if f['properties'].get('title') and f['geometry']['type'] == 'Polygon' for p in f['geometry']['coordinates'][0]]
 out = {'attribution': '© OpenStreetMap katkıcıları (ODbL)',
        'bounds': [min(p[0] for p in named), min(p[1] for p in named), max(p[0] for p in named), max(p[1] for p in named)],
        'extent': env['bbox'],  # çevre verisinin kutusu: kaydırma bunun dışına taşmaz

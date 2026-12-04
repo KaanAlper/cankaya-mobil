@@ -239,13 +239,14 @@ function openBuilding(title: string, room: string | null = null) {
 }
 // Derslik → bina: yalnız adın açıkça gösterdiği eşlemeler. "B-08", "MA10", "LB05", "HC-4": ilk harf bina kodu;
 // "Hazırlık Okulu 101": Hazırlık Okulu; "Mimarlık …": B Blok (Mimarlık Fakültesi); "Hukuk …": A Blok (Hukuk Fakültesi).
-// "Amfi-2": H Blok (Ortak Alan, 1. kat). "Haz. Ek Bina" bir binaya bağlanmaz (yeri bilinmiyor).
+// "Amfi-2": H Blok (Ortak Alan, 1. kat). "Haz. Ek Bina 114": Hazırlık Ek Bina. N Blok yaklaşık çizilir (build_campus.py).
 function roomBuilding(room: string): { code?: string; title?: string } | null {
   const r = room.trim().toLocaleUpperCase('tr');
   const m = r.match(/^([A-ZÇĞİÖŞÜ])[A-ZÇĞİÖŞÜ]?[\s-]?\d/);
-  if (m && (CODES.has(m[1]) || m[1] === 'N')) return { code: m[1] }; // N Blok (EE) haritada henüz yok: etiket var, odak yok
+  if (m && CODES.has(m[1])) return { code: m[1] };
   if (/^AMFİ/.test(r)) return { code: 'H' }; // amfiler Ortak Alan (H Blok) 1. katta
   if (/^HAZIRLIK OKULU/.test(r)) return { title: 'Hazırlık Okulu' };
+  if (/^HAZ\. EK BİNA/.test(r)) return { title: 'Hazırlık Ek Bina' };
   if (/MİMARLIK/.test(r)) return { code: 'B' };
   if (/HUKUK/.test(r)) return { code: 'A' };
   return null;
