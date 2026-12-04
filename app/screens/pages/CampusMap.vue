@@ -239,7 +239,7 @@ function openBuilding(title: string, room: string | null = null) {
 }
 // Derslik → bina: yalnız adın açıkça gösterdiği eşlemeler. "B-08", "MA10", "LB05", "HC-4": ilk harf bina kodu;
 // "Hazırlık Okulu 101": Hazırlık Okulu; "Mimarlık …": B Blok (Mimarlık Fakültesi); "Hukuk …": A Blok (Hukuk Fakültesi).
-// "Amfi-2": H Blok (Ortak Alan, 1. kat). "Haz. Ek Bina 114": Hazırlık Ek Bina. N Blok yaklaşık çizilir (build_campus.py).
+// "Amfi-2": H Blok (Ortak Alan, 1. kat). "Haz. Ek Bina 114": Hazırlık Ek Bina. N Blok şekli tools/n_blok.json (build_campus.py).
 function roomBuilding(room: string): { code?: string; title?: string } | null {
   const r = room.trim().toLocaleUpperCase('tr');
   const m = r.match(/^([A-ZÇĞİÖŞÜ])[A-ZÇĞİÖŞÜ]?[\s-]?\d/);
