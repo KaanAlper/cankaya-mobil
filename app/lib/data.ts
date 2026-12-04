@@ -39,6 +39,14 @@ export async function post(path: string, body: any, retry = true): Promise<any> 
   return j;
 }
 
+/** Görüntü ucu (ör. photo/latest): yetkili istekle ImageSource. Önbelleğe yazılmaz. */
+export async function apiImage(path: string, retry = true): Promise<any> {
+  const r = await Http.request({ url: API + path, method: 'GET', headers: { Authorization: `Bearer ${await accessToken()}` }, timeout: 20000 });
+  if (r.statusCode === 401 && retry) return apiImage(path, false);
+  if (r.statusCode !== 200) return null;
+  return r.content!.toImage();
+}
+
 /** persist: yanıt cihazda önbelleğe yazılsın mı (yalnız ana ekran verileri; hassas sayfalar yazılmaz). */
 export async function api(path: string, retry = true, persist = true): Promise<any> {
   const r = await Http.request({ url: API + path, method: 'GET', headers: { Authorization: `Bearer ${await accessToken()}`, Accept: 'application/json' }, timeout: 20000 });

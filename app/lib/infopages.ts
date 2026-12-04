@@ -51,7 +51,6 @@ export const PAGES: Record<string, Page> = {
       { h: t('info.personal.osym'), rows: kv(j.osym, [['score', 'info.personal.osymScore'], ['ranking', 'info.personal.osymRank'], ['preference', 'info.personal.preference'], ['language_exam', 'info.personal.langExam'], ['language_score', 'info.personal.langScore']]) },
       ...Object.entries(j.education || {}).filter(([, v]) => v).map(([k, v]: any) => ({ h: t(k === 'high_school' ? 'info.personal.highSchool' : k === 'undergraduate' ? 'notes.undergrad' : 'info.personal.graduate'), rows: raw(v) })),
     ],
-    note: 'info.personal.note',
   },
   'more.healthReports': {
     endpoint: 'health/reports',
