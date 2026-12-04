@@ -23,7 +23,7 @@
             </GridLayout>
             <StackLayout v-if="rcptOpen" class="rl">
               <Label :text="`${t('mail.from')}  ${m.from?.email || ''}`" class="s" textWrap="true" />
-              <Label :text="`${t('mail.to')}  ${(full?.toAll || [m.to?.email]).join(', ')}`" class="s" textWrap="true" />
+              <Label :text="`${t('mail.to')}  ${(full?.toAll || [m.to?.email]).filter(Boolean).join(', ') || t('message.undisclosed')}`" class="s" textWrap="true" />
               <Label v-if="full?.cc?.length" :text="`${t('mail.cc')}  ${full.cc.join(', ')}`" class="s" textWrap="true" />
             </StackLayout>
             <StackLayout class="mb">

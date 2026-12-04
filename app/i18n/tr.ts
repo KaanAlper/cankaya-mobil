@@ -371,6 +371,7 @@ export const tr = {
     title: "Yemekhane menüsü",
   },
   message: {
+    undisclosed: "Gizli alıcılar",
     archived: "Arşivlendi",
     empty: "(İleti boş)",
     forward: "İlet",

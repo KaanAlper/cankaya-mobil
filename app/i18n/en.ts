@@ -371,6 +371,7 @@ export const en: Dict = {
     title: "Cafeteria menu",
   },
   message: {
+    undisclosed: "Undisclosed recipients",
     archived: "Archived",
     empty: "(Empty message)",
     forward: "Forward",
