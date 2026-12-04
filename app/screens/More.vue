@@ -28,6 +28,7 @@ import InfoPage from './pages/InfoPage.vue';
 import MenuPage from './pages/MenuPage.vue';
 import HealthPage from './pages/HealthPage.vue';
 import DoubleMajorPage from './pages/DoubleMajorPage.vue';
+import HelpdeskPage from './pages/HelpdeskPage.vue';
 import { PAGES } from '../lib/infopages';
 import Calendar from './pages/Calendar.vue';
 import Announcements from './pages/Announcements.vue';
@@ -46,7 +47,7 @@ const GROUPS: [string, Item[]][] = [
   ['more.group.academic', [['calendar.title', Calendar], ['announcements.title', Announcements], ['more.officeRecords'], ['more.prepResults'], ['more.advisor']]],
   ['more.group.applications', [['more.healthAppointments', HealthPage], ['more.doubleMajor', DoubleMajorPage], ['more.events'], ['more.vehicle'], ['more.discharge']]],
   ['more.group.finance', [['more.fees']]],
-  ['more.group.personal', [['more.personalInfo'], ['more.healthReports'], ['more.helpdesk'], ['more.approvals']]],
+  ['more.group.personal', [['more.personalInfo'], ['more.healthReports'], ['more.helpdesk', HelpdeskPage], ['more.approvals']]],
   ['more.group.app', [['settings.title', Settings]]],
 ];
 // Henüz yapılmayan sayfalar "Eklenecek" olarak açılır.

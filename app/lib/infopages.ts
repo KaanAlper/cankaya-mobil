@@ -62,11 +62,6 @@ export const PAGES: Record<string, Page> = {
     build: j => [{ rows: ([['kvkk_genel', 'info.approvals.general'], ['yoksis', 'info.approvals.yoksis'], ['onay_1', 'info.approvals.remote'], ['onay_2', 'info.approvals.consent']] as [string, string][])
       .map(([k, l]) => ({ t: t(l), s: j[k]?.approved_at ? t('info.approvals.on', { date: `${d(j[k].approved_at)} ${j[k].approved_at.slice(11, 16)}` }) : '', v: j[k]?.approved ? t('info.approvals.approved') : t('info.approvals.notApproved') })) }],
   },
-  'more.helpdesk': {
-    endpoint: 'helpdesk/tickets',
-    build: j => [{ h: t('info.helpdesk.mine'), rows: j.tickets.map((x: any) => ({ t: x.title || x.subject || t('info.helpdesk.ticket'), s: [x.category, x.status, x.date && d(x.date)].filter(Boolean).join(' · ') })), empty: t('info.helpdesk.none') }],
-    note: 'info.helpdesk.note',
-  },
   'more.vehicle': {
     endpoint: 'vehicle',
     build: j => [
