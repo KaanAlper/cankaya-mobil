@@ -32,12 +32,17 @@
           <Label :text="pop.title" class="s w6" padding="12 16 6 16" />
           <ScrollView :maxHeight="Math.max(120, pop.maxH - 50)">
             <StackLayout padding="0 0 8 0">
-              <Label v-for="(it, i) in pop.items" :key="i" :text="it" class="popi" textWrap="true" />
+              <template v-for="(it, i) in pop.items" :key="i">
+                <Label v-if="typeof it === 'string'" :text="it" class="popi" textWrap="true" />
+                <GridLayout v-else columns="32, *" class="popa" @tap="() => { closePopover(); it.run(); }">
+                  <Icon v-if="it.icon" col="0" :name="it.icon" :size="18" :color="it.danger ? '#e5484d' : undefined" />
+                  <Label col="1" :text="it.text" class="popi" padding="0" :color="it.danger ? '#e5484d' : undefined" />
+                </GridLayout>
+              </template>
             </StackLayout>
           </ScrollView>
         </StackLayout>
       </GridLayout>
-      <Label v-if="ui.toast" row="0" :text="ui.toast" class="toast" verticalAlignment="bottom" horizontalAlignment="center" textWrap="true" />
     </GridLayout>
   </Page>
 </template>
@@ -80,4 +85,5 @@ const tab = computed({ get: () => ui.tab, set: v => (ui.tab = v) });
 <style scoped>
 .pop { background-color: var(--surface); border-radius: 12; border-width: 1; border-color: var(--edge); width: 280; box-shadow: 0 4 14 rgba(0,0,0,0.3); }
 .popi { font-size: 15; padding: 9 16; color: var(--fg); }
+.popa { padding: 12 16; }
 </style>

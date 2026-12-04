@@ -371,6 +371,12 @@ export const en: Dict = {
     title: "Cafeteria menu",
   },
   message: {
+    archive: "Archive",
+    delete: "Delete",
+    markRead: "Mark as read",
+    markUnread: "Mark as unread",
+    star: "Star",
+    unstar: "Remove star",
     undisclosed: "Undisclosed recipients",
     archived: "Archived",
     empty: "(Empty message)",

@@ -371,6 +371,12 @@ export const tr = {
     title: "Yemekhane menüsü",
   },
   message: {
+    archive: "Arşivle",
+    delete: "Sil",
+    markRead: "Okundu olarak işaretle",
+    markUnread: "Okunmadı olarak işaretle",
+    star: "Yıldızla",
+    unstar: "Yıldızı kaldır",
     undisclosed: "Gizli alıcılar",
     archived: "Arşivlendi",
     empty: "(İleti boş)",

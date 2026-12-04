@@ -33,7 +33,7 @@
             <StackLayout v-for="g in groups" :key="g.day">
               <Label :text="g.day" class="h2" margin="16 2 8 2" />
               <StackLayout class="list">
-                <GridLayout v-for="(m, i) in g.items" :key="m.uid" columns="*, auto" class="row" :class="{ last: i === g.items.length - 1 }" @tap="open(m)">
+                <GridLayout v-for="(m, i) in g.items" :key="m.uid" columns="*, auto" class="row" :class="{ last: i === g.items.length - 1 }" @tap="open(m)" @longPress="e => rowMenu(e, m)">
                   <StackLayout col="0">
                     <Label :text="outgoing ? t('mail.toName', { name: m.to.name || m.to.email }) : (m.from.name || m.from.email)" :class="m.unread && !outgoing ? 'w7' : 'w5'" class="t" textWrap="false" />
                     <GridLayout columns="auto, *, auto">
@@ -85,11 +85,11 @@
 import { t } from '../lib/i18n';
 import { ref, reactive, computed, onMounted, $navigateTo } from 'nativescript-vue';
 import Icon from '../components/Icon.vue';
-import { mail, loadFolder, loadMore, FOLDER_NAMES, hasMailCreds } from '../lib/mail';
+import { mail, loadFolder, loadMore, FOLDER_NAMES, hasMailCreds, setFlag, moveTo } from '../lib/mail';
 import { setCreds } from '../lib/creds';
 import { state } from '../lib/data';
 import { AY, dm } from '../lib/format';
-import { onBack } from '../lib/nav';
+import { onBack, openPopover, toast } from '../lib/nav';
 import Message from './pages/Message.vue';
 import Compose from './pages/Compose.vue';
 import Settings from './pages/Settings.vue';
@@ -131,6 +131,18 @@ function slideFromLeft(e: any) { const v = e.object; v.translateX = -340; v.anim
 function pickFolder(p: string) { drawer.value = false; backOff?.(); loadFolder(p); }
 function openSettings() { drawer.value = false; backOff?.(); $navigateTo(Settings); }
 function open(m: any) { m.unread = false; $navigateTo(Message, { props: { folder: m.folder || mail.folder, uid: m.uid, summary: m } }); }
+// Basılı tutunca: satırın altında Arşivle / Sil / Yıldız / Okundu-okunmadı.
+function rowMenu(e: any, m: any) {
+  const folder = m.folder || mail.folder;
+  const fail = () => toast(t('common.failed'));
+  const move = (target: string, msg: string) => moveTo(folder, m.uid, target).then(() => { mail.items = mail.items.filter(x => x !== m); toast(msg); }, fail);
+  const items: any[] = [];
+  if (folder !== 'Archive') items.push({ text: t('message.archive'), icon: 'archive', run: () => move('Archive', t('message.archived')) });
+  if (folder !== 'Trash') items.push({ text: t('message.delete'), icon: 'trash', danger: true, run: () => move('Trash', t('message.trashed')) });
+  items.push({ text: m.flagged ? t('message.unstar') : t('message.star'), icon: 'star', run: () => { const v = !m.flagged; setFlag(folder, m.uid, 'flagged', v).then(() => { m.flagged = v; toast(v ? t('message.starred') : t('message.unstarred')); }, fail); } });
+  items.push({ text: m.unread ? t('message.markRead') : t('message.markUnread'), icon: 'unread', run: () => { const v = !m.unread; setFlag(folder, m.uid, 'seen', !v).then(() => { m.unread = v; }, fail); } });
+  openPopover(e.object, m.subject || t('mail.noSubject'), items);
+}
 function compose(pre: any = {}) { $navigateTo(Compose, { props: pre }); }
 onMounted(() => { if (hasCreds.value) loadFolder('INBOX'); });
 async function onRefresh(e: any) { await loadFolder(); e.object.refreshing = false; }
