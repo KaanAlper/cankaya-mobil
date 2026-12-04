@@ -1,6 +1,7 @@
 // Uygulama verisi: /api/v1/me/* uçları (bkz. ~/cankaya-ss/ICERIK.md).
 // Her yanıt cihazda saklanır: uygulama önce son veriyle anında açılır, arkada tazelenir.
 import { loc } from './i18n';
+import { seal, open, dropKey } from './cachecrypt';
 import { reactive } from 'nativescript-vue';
 import { ApplicationSettings, Http } from '@nativescript/core';
 import { accessToken } from './auth';
@@ -45,10 +46,18 @@ export async function api(path: string, retry = true, persist = true): Promise<a
   if (r.statusCode === 204) return null;
   if (r.statusCode !== 200) throw new Error(`${path}: ${r.statusCode}`);
   const j = r.content!.toJSON();
-  if (persist) ApplicationSettings.setString('c:' + path, JSON.stringify(j));
+  if (persist) ApplicationSettings.setString('c:' + path, seal(JSON.stringify(j)));
   return j;
 }
-const cached = (path: string) => { const v = ApplicationSettings.getString('c:' + path); return v ? JSON.parse(v) : null; };
+// Önbellek şifreli (cachecrypt.ts). Eski sürümlerin şifresiz yazdığı ya da çözülemeyen kayıt silinir.
+const cached = (path: string) => {
+  const v = ApplicationSettings.getString('c:' + path); if (!v) return null;
+  let plain = open(v);
+  // 1.1 ve öncesi düz JSON yazıyordu: bir kez şifrelenip yerine yazılır.
+  if (plain == null && (v[0] === '{' || v[0] === '[')) { plain = v; ApplicationSettings.setString('c:' + path, seal(v)); }
+  if (plain == null) { ApplicationSettings.remove('c:' + path); return null; }
+  try { return JSON.parse(plain); } catch { return null; }
+};
 
 const SOURCES: [string, (j: any) => void][] = [
   ['summary', j => (state.summary = j)],
@@ -83,6 +92,12 @@ export async function refreshAll() {
 /** Önbellekteki bütün yanıtlar (c:*), eski sürümlerin yazdıkları dahil. */
 export function clearCache() {
   for (const k of ApplicationSettings.getAllKeys()) if (k.startsWith('c:')) ApplicationSettings.remove(k);
+  dropKey();
+}
+/** Yalnız ana ekran verileri (SOURCES) önbellekte kalır; başka c:* kaydı (eski sürümlerden) silinir. */
+export function dropStaleCache() {
+  const keep = new Set(SOURCES.map(([p]) => 'c:' + p));
+  for (const k of ApplicationSettings.getAllKeys()) if (k.startsWith('c:') && !keep.has(k)) ApplicationSettings.remove(k);
 }
 /** Bellekteki veriler (başka bir öğrenci girerse öncekinin verisi görünmesin). Yalnız ekranlar kapalıyken (giriş ekranında) çağrılır. */
 export function resetState() {
