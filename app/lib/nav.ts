@@ -12,7 +12,7 @@ export function openSheet(kind: string, props?: any) { ui.sheet = { kind, props 
 export function closeSheet() { ui.sheet = null; sheetBack?.(); sheetBack = null; }
 // Bir satırın altında açılan küçük liste (ör. sınavın bütün salonları). Main.vue çizer.
 /** Açılır kutu satırı: yalnız metin (liste) ya da dokununca çalışan seçenek. */
-export type PopItem = string | { text: string; icon?: string; danger?: boolean; run: () => void };
+export type PopItem = string | { text: string; icon?: string; danger?: boolean; run: () => void; keep?: boolean; checked?: () => boolean };
 export const pop = reactive({ open: false, x: 0, top: 0, maxH: 0, above: false, title: '', items: [] as PopItem[] });
 let popRoot: any = null, popBack: null | (() => void) = null;
 export const setPopRoot = (v: any) => { popRoot = v; };

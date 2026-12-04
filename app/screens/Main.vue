@@ -34,9 +34,10 @@
             <StackLayout padding="0 0 8 0">
               <template v-for="(it, i) in pop.items" :key="i">
                 <Label v-if="typeof it === 'string'" :text="it" class="popi" textWrap="true" />
-                <GridLayout v-else columns="32, *" class="popa" @tap="() => { closePopover(); it.run(); }">
+                <GridLayout v-else columns="32, *, auto" class="popa" @tap="() => { if (!it.keep) closePopover(); it.run(); }">
                   <Icon v-if="it.icon" col="0" :name="it.icon" :size="18" :color="it.danger ? '#e5484d' : undefined" />
                   <Label col="1" :text="it.text" class="popi" padding="0" :color="it.danger ? '#e5484d' : undefined" />
+                  <Label v-if="it.checked" col="2" :text="it.checked() ? '✓' : ''" class="popc" />
                 </GridLayout>
               </template>
             </StackLayout>
@@ -86,4 +87,5 @@ const tab = computed({ get: () => ui.tab, set: v => (ui.tab = v) });
 .pop { background-color: var(--surface); border-radius: 12; border-width: 1; border-color: var(--edge); width: 280; box-shadow: 0 4 14 rgba(0,0,0,0.3); }
 .popi { font-size: 15; padding: 9 16; color: var(--fg); }
 .popa { padding: 12 16; }
+.popc { font-size: 17; font-family: "Onest-SemiBold"; color: var(--acc-text); width: 24; text-align: right; }
 </style>

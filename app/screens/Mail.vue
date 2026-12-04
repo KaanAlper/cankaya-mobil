@@ -11,15 +11,11 @@
       <GridLayout row="1" columns="auto, *, auto" class="search" margin="14 16 6 16">
         <Icon col="0" name="search" :size="18" class="faint" marginRight="8" />
         <TextField col="1" v-model="q" :hint="t('mail.search')" class="sin" />
-        <Icon col="2" name="filter" :size="18" :class="onlyUnread || onlyFlagged || onlyAtt ? 'acct' : 'faint'" @tap="filterOpen = !filterOpen" padding="6" />
+        <Icon col="2" name="filter" :size="18" :class="onlyUnread || onlyFlagged || onlyAtt ? 'acct' : 'faint'" @tap="filterMenu" padding="6" />
       </GridLayout>
       <PullToRefresh row="2" @refresh="onRefresh">
       <ScrollView @scroll="onScroll">
         <StackLayout padding="0 16 96 16">
-          <!-- Filtre: tür -->
-          <GridLayout v-if="filterOpen" columns="*, *, *" marginBottom="6">
-            <Label v-for="(f, i) in FILTERS" :key="f[0]" :col="i" :text="t(f[1])" class="fchip" :class="{ on: flt[f[0]] }" @tap="flt[f[0]] = !flt[f[0]]" :marginRight="i < 2 ? 6 : 0" />
-          </GridLayout>
 
           <StackLayout v-if="!hasCreds" class="card" marginTop="10">
             <Label :text="t('mail.passwordNeeded')" class="t" />
@@ -95,8 +91,10 @@ import Compose from './pages/Compose.vue';
 import Settings from './pages/Settings.vue';
 
 const FICON: Record<string, string> = { INBOX: 'inbox', Starred: 'star', Sent: 'send', Drafts: 'draft', Archive: 'archive', Trash: 'trash' };
-const FILTERS: [string, string][] = [['unread', 'mail.filter.unread'], ['flagged', 'mail.filter.flagged'], ['att', 'mail.filter.att']];
-const q = ref(''), pass = ref(''), drawer = ref(false), filterOpen = ref(false);
+const FILTERS: [string, string, string][] = [['unread', 'mail.filter.unread', 'unread'], ['flagged', 'mail.filter.flagged', 'star'], ['att', 'mail.filter.att', 'clip']];
+// Filtre: simgenin altında açılan kutu; birden çok seçilebilir, seçince kutu açık kalır.
+const filterMenu = (e: any) => openPopover(e.object, t('mail.filterTitle'), FILTERS.map(([k, label, icon]) => ({ text: t(label), icon, keep: true, checked: () => flt[k], run: () => (flt[k] = !flt[k]) })));
+const q = ref(''), pass = ref(''), drawer = ref(false);
 const flt = reactive<Record<string, boolean>>({ unread: false, flagged: false, att: false });
 const onlyUnread = computed(() => flt.unread), onlyFlagged = computed(() => flt.flagged), onlyAtt = computed(() => flt.att);
 const anyFilter = computed(() => flt.unread || flt.flagged || flt.att);
@@ -156,8 +154,6 @@ function onScroll(e: any) { const sv = e.object; if (sv.scrollableHeight - e.scr
 .unr { color: var(--fg); font-family: "Onest-Medium"; }
 .acct { color: var(--acc-text); }
 .acci { color: var(--acc-ink); }
-.fchip { text-align: center; padding: 8 0; border-radius: 10; border-width: 1; border-color: var(--line); color: var(--muted); font-size: 13; background-color: var(--surface); }
-.fchip.on { background-color: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-family: "Onest-SemiBold"; }
 .fab { background-color: var(--acc); border-radius: 16; padding: 14 18; margin: 0 16 16 0; box-shadow: 0 2 8 rgba(0,0,0,0.25); }
 .drawer { background-color: var(--bg); width: 300; padding: 0 12 16 12; }
 .dsep { border-top-width: 1; border-color: var(--line); margin: 12 4; }

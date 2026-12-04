@@ -308,6 +308,7 @@ export const en: Dict = {
     usernameHint: "Your student number",
   },
   mail: {
+    filterTitle: "Filter",
     bcc: "Bcc",
     cc: "Cc",
     connect: "Connect mail",

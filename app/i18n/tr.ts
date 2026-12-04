@@ -308,6 +308,7 @@ export const tr = {
     usernameHint: "Öğrenci numaran",
   },
   mail: {
+    filterTitle: "Filtrele",
     bcc: "Gizli",
     cc: "Bilgi",
     connect: "Postayı bağla",
