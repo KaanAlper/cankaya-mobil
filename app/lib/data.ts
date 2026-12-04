@@ -38,13 +38,14 @@ export async function post(path: string, body: any, retry = true): Promise<any> 
   return j;
 }
 
-export async function api(path: string, retry = true): Promise<any> {
+/** persist: yanıt cihazda önbelleğe yazılsın mı (yalnız ana ekran verileri; hassas sayfalar yazılmaz). */
+export async function api(path: string, retry = true, persist = true): Promise<any> {
   const r = await Http.request({ url: API + path, method: 'GET', headers: { Authorization: `Bearer ${await accessToken()}`, Accept: 'application/json' }, timeout: 20000 });
-  if (r.statusCode === 401 && retry) return api(path, false);
+  if (r.statusCode === 401 && retry) return api(path, false, persist);
   if (r.statusCode === 204) return null;
   if (r.statusCode !== 200) throw new Error(`${path}: ${r.statusCode}`);
   const j = r.content!.toJSON();
-  ApplicationSettings.setString('c:' + path, JSON.stringify(j));
+  if (persist) ApplicationSettings.setString('c:' + path, JSON.stringify(j));
   return j;
 }
 const cached = (path: string) => { const v = ApplicationSettings.getString('c:' + path); return v ? JSON.parse(v) : null; };
@@ -79,7 +80,15 @@ export async function refreshAll() {
   if (failed) throw new Error(`${failed} sources failed`); // yalnız iç kullanım, ekranda gösterilmez
 }
 
-export function clearCache() { for (const [p] of SOURCES) ApplicationSettings.remove('c:' + p); }
+/** Önbellekteki bütün yanıtlar (c:*), eski sürümlerin yazdıkları dahil. */
+export function clearCache() {
+  for (const k of ApplicationSettings.getAllKeys()) if (k.startsWith('c:')) ApplicationSettings.remove(k);
+}
+/** Bellekteki veriler (başka bir öğrenci girerse öncekinin verisi görünmesin). Yalnız ekranlar kapalıyken (giriş ekranında) çağrılır. */
+export function resetState() {
+  for (const k of Object.keys(state)) if (k !== 'ready') (state as any)[k] = Array.isArray((state as any)[k]) ? [] : null;
+  state.ready = false;
+}
 
 /** Ders adı: alınan derslerden, yoksa sınavlardan. */
 export function courseName(code: string): string {

@@ -35,7 +35,6 @@ import PageHead from '../../components/PageHead.vue';
 import IbanCard from '../../components/IbanCard.vue';
 import { api } from '../../lib/data';
 import { PAGES, Section } from '../../lib/infopages';
-import { ApplicationSettings } from '@nativescript/core';
 
 const props = defineProps<{ title: string }>();
 const page = PAGES[props.title];
@@ -43,12 +42,9 @@ const raw = ref<any>(null);
 const busy = ref(false), err = ref('');
 // Bölümler yanıttan her çizimde kurulur: dil değişince metinler de değişir.
 const sections = computed<Section[] | null>(() => { try { return raw.value ? page.build(raw.value) : null; } catch { return null; } });
-// Önce cihazdaki son yanıt (varsa), sonra sunucudan tazelenir.
-const cached = ApplicationSettings.getString('c:' + page.endpoint);
-if (cached) try { raw.value = JSON.parse(cached); } catch {}
 async function load() {
   busy.value = true; err.value = '';
-  try { raw.value = await api(page.endpoint); }
+  try { raw.value = await api(page.endpoint, true, false); } // hassas sayfalar cihaza yazılmaz
   catch (e: any) { if (!raw.value) err.value = t('common.loadFailed'); }
   finally { busy.value = false; }
 }

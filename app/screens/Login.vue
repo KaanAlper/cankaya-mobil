@@ -42,7 +42,7 @@ import { ref, $navigateTo } from 'nativescript-vue';
 import { passwordLogin, accessToken } from '../lib/auth';
 import { setCreds } from '../lib/creds';
 import { biometricAvailable, hasVault, vaultOpen, vaultSave, VaultError } from '../lib/vault';
-import { refreshAll, loadCache } from '../lib/data';
+import { refreshAll, loadCache, clearCache, resetState } from '../lib/data';
 import Main from './Main.vue';
 import { Dialogs } from '@nativescript/core';
 import { settings, setSetting } from '../lib/settings';
@@ -93,6 +93,7 @@ async function go() {
     // Posta (IMAP/SMTP) ve 30 dk'da biten oturumun yenilenmesi için: yalnız bellekte.
     setCreds(login);
     password.value = '';
+    clearCache(); resetState(); // şifreyle giriş: her şey sunucudan taze
     await refreshAll().catch(() => {});
     // İlk girişten sonra bir kez sorulur; cevap Ayarlar > Güvenlik'ten değiştirilebilir.
     // Biyometrik zaten açıksa (kasa silinmiş ya da şifre değişmiş) kasa yeniden doldurulur.
