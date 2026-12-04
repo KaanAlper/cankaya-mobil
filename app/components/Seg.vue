@@ -2,12 +2,13 @@
   <!-- Segment: seçili kutu yeni seçeneğe kayar (200 ms). -->
   <GridLayout class="seg" :columns="options.map(() => '*').join(',')" @layoutChanged="place(false)">
     <StackLayout ref="thumb" class="thumb" col="0" />
-    <Label v-for="(o, i) in options" :key="o[0]" :col="i" :text="o[1]" class="segl" :class="{ on: modelValue === o[0] }" @tap="pick(o[0])" accessibilityRole="tab" />
+    <Label v-for="(o, i) in options" :key="o[0]" :col="i" :text="t(o[1])" class="segl" :class="{ on: modelValue === o[0] }" @tap="pick(o[0])" accessibilityRole="tab" />
   </GridLayout>
 </template>
 
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'nativescript-vue';
+import { t } from '../lib/i18n';
 const props = defineProps<{ options: [string, string][]; modelValue: string }>();
 const emit = defineEmits<{ (e: 'update:modelValue', v: string): void; (e: 'change', v: string, dir: number): void }>();
 const thumb = ref<any>(null);

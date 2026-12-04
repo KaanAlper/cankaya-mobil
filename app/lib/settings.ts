@@ -4,11 +4,11 @@ import { reactive } from 'nativescript-vue';
 import { dark } from './theme';
 
 export const ACCENTS = [
-  { id: 'yellow', name: 'Sarı', acc: '#FFC20E', ink: '#111111', textL: '#7c6000', textD: '#FFC20E' },
-  { id: 'orange', name: 'Turuncu', acc: '#f2701f', ink: '#ffffff', textL: '#ad470a', textD: '#ff9c5c' },
-  { id: 'green', name: 'Yeşil', acc: '#1d9656', ink: '#ffffff', textL: '#16774a', textD: '#62d49c' },
-  { id: 'blue', name: 'Mavi', acc: '#2d6be0', ink: '#ffffff', textL: '#2357bd', textD: '#8bb0ff' },
-  { id: 'rose', name: 'Gül', acc: '#d6447a', ink: '#ffffff', textL: '#ab2f5c', textD: '#ff90b6' },
+  { id: 'yellow', acc: '#FFC20E', ink: '#111111', textL: '#7c6000', textD: '#FFC20E' },
+  { id: 'orange', acc: '#f2701f', ink: '#ffffff', textL: '#ad470a', textD: '#ff9c5c' },
+  { id: 'green', acc: '#1d9656', ink: '#ffffff', textL: '#16774a', textD: '#62d49c' },
+  { id: 'blue', acc: '#2d6be0', ink: '#ffffff', textL: '#2357bd', textD: '#8bb0ff' },
+  { id: 'rose', acc: '#d6447a', ink: '#ffffff', textL: '#ab2f5c', textD: '#ff90b6' },
 ];
 
 export const settings = reactive({
@@ -20,6 +20,9 @@ export const settings = reactive({
   biometric: ApplicationSettings.getBoolean('biometric', false),
   biometricAsked: ApplicationSettings.getBoolean('biometricAsked', false),
 });
+
+/** Seçili vurgu renginin üstündeki yazı/ikon rengi. */
+export const accentInk = () => (ACCENTS.find(x => x.id === settings.accent) || ACCENTS[0]).ink;
 
 export function setSetting(k: keyof typeof settings, v: any) {
   (settings as any)[k] = v;
@@ -37,8 +40,10 @@ export function applySettings() {
     Application.setAutoSystemAppearanceChanged(false);
     Application.systemAppearanceChanged(root, settings.theme); dark.value = settings.theme === 'dark';
   }
+  // Vurgu rengi kökte bir sınıf (app.css'te .acc-*): sınıf değişince bütün ağaç yeniden stillenir.
+  // (Çalışırken CSS değişkeni değiştirmek mevcut görünümleri güncellemiyordu.)
   const a = ACCENTS.find(x => x.id === settings.accent) || ACCENTS[0];
-  root.style.setUnscopedCssVariable('--acc', a.acc);
-  root.style.setUnscopedCssVariable('--acc-ink', a.ink);
-  root.style.setUnscopedCssVariable('--acc-text', dark.value ? a.textD : a.textL);
+  for (const x of ACCENTS) root.cssClasses.delete(`acc-${x.id}`);
+  root.cssClasses.add(`acc-${a.id}`);
+  (root as any)._onCssStateChange();
 }

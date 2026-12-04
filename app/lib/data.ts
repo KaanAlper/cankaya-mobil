@@ -1,5 +1,6 @@
 // Uygulama verisi: /api/v1/me/* uçları (bkz. ~/cankaya-ss/ICERIK.md).
 // Her yanıt cihazda saklanır: uygulama önce son veriyle anında açılır, arkada tazelenir.
+import { loc } from './i18n';
 import { reactive } from 'nativescript-vue';
 import { ApplicationSettings, Http } from '@nativescript/core';
 import { accessToken } from './auth';
@@ -75,7 +76,7 @@ export async function refreshAll() {
   const res = await Promise.allSettled(SOURCES.map(async ([p, set]) => set(await api(p))));
   const failed = res.filter(r => r.status === 'rejected').length;
   if (failed < SOURCES.length) state.ready = true;
-  if (failed) throw new Error(`${failed} kaynak güncellenemedi`);
+  if (failed) throw new Error(`${failed} sources failed`); // yalnız iç kullanım, ekranda gösterilmez
 }
 
 export function clearCache() { for (const [p] of SOURCES) ApplicationSettings.remove('c:' + p); }
@@ -84,7 +85,7 @@ export function clearCache() { for (const [p] of SOURCES) ApplicationSettings.re
 export function courseName(code: string): string {
   const t = state.taken;
   const all = t ? [...t.main, ...t.double_major] : [];
-  return all.find((x: any) => x.course_code === code)?.ad || state.exams.find(e => e.course_code === code)?.ad || code;
+  return loc(all.find((x: any) => x.course_code === code), 'ad') || loc(state.exams.find(e => e.course_code === code), 'ad') || code;
 }
 
 export type Block = { label: string; code: string; sec: string; start: number; count: number; places: string[]; with: string[]; lane?: number; cols?: number };

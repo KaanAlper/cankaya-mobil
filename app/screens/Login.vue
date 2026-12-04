@@ -8,27 +8,28 @@
               <Image src="~/images/cankaya_logo.png" width="54" height="54" />
             </GridLayout>
             <StackLayout col="1" marginLeft="14" verticalAlignment="center">
-              <Label text="Çankaya" class="brand" fontSize="20" />
-              <Label text="Üniversitesi" class="brand2" fontSize="20" />
+              <Label :text="t('brand.line1')" class="brand" fontSize="20" />
+              <Label :text="t('brand.line2')" class="brand2" fontSize="20" />
             </StackLayout>
           </GridLayout>
-          <Label text="Öğrenci girişi" class="hello" marginTop="28" />
-          <Label text="Öğrenci Bilgi Sistemi kullanıcı adın ve şifrenle gir." class="date" textWrap="true" />
+          <Label :text="t('login.title')" class="hello" marginTop="28" />
+          <Label :text="t('login.subtitle')" class="date" textWrap="true" />
         </StackLayout>
         <StackLayout height="4" class="stripe-acc" />
 
         <StackLayout padding="24 16">
-          <Label text="Kullanıcı adı" class="s w6" marginBottom="6" />
-          <TextField v-model="username" hint="Öğrenci numaran" keyboardType="number" autocorrect="false" autocapitalizationType="none" returnKeyType="next" class="field" @returnPress="focusPass" />
-          <Label text="Şifre" class="s w6" marginTop="16" marginBottom="6" />
-          <TextField ref="pass" v-model="password" hint="Şifren" secure="true" returnKeyType="go" class="field" @returnPress="go" />
+          <Label :text="t('login.username')" class="s w6" marginBottom="6" />
+          <TextField v-model="username" :hint="t('login.usernameHint')" keyboardType="number" autocorrect="false" autocapitalizationType="none" returnKeyType="next" class="field" @returnPress="focusPass" />
+          <Label :text="t('login.password')" class="s w6" marginTop="16" marginBottom="6" />
+          <TextField ref="pass" v-model="password" :hint="t('login.passwordHint')" secure="true" returnKeyType="go" class="field" @returnPress="go" />
           <Label v-if="error" :text="error" class="err" textWrap="true" marginTop="14" />
           <GridLayout marginTop="22" class="btn" @tap="go" :isEnabled="!busy">
-            <Label v-if="!busy" text="Giriş yap" class="btnt" />
+            <Label v-if="!busy" :text="t('login.submit')" class="btnt" />
             <ActivityIndicator v-else busy="true" color="#111111" height="24" />
           </GridLayout>
-          <GridLayout v-if="bioReady" marginTop="12" class="btn2" @tap="bioUnlock"><Label text="Parmak iziyle gir" class="btnt2" /></GridLayout>
-          <Label text="Şifren okulun sunucularına gönderilir. Posta için telefonda şifreli olarak saklanır; çıkış yapınca silinir." class="s" textWrap="true" marginTop="18" textAlignment="center" />
+          <GridLayout v-if="bioReady" marginTop="12" class="btn2" @tap="bioUnlock"><Label :text="t('login.biometric')" class="btnt2" /></GridLayout>
+          <Label :text="i18n.lang === 'en' ? t('lang.tr') : t('lang.en')" class="lang" horizontalAlignment="center" marginTop="16" @tap="setLang(i18n.lang === 'en' ? 'tr' : 'en')" />
+          <Label :text="t('login.note')" class="s" textWrap="true" marginTop="18" textAlignment="center" />
         </StackLayout>
       </StackLayout>
     </ScrollView>
@@ -36,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { t, i18n, setLang } from '../lib/i18n';
 import { ref, $navigateTo } from 'nativescript-vue';
 import { passwordLogin, hasSession } from '../lib/auth';
 import { saveMailCreds } from '../lib/mail';
@@ -69,7 +71,7 @@ async function bioUnlock() {
 async function go() {
   if (busy.value) return;
   error.value = '';
-  if (!username.value.trim() || !password.value) { error.value = 'Kullanıcı adını ve şifreni yaz.'; return; }
+  if (!username.value.trim() || !password.value) { error.value = t('login.empty'); return; }
   busy.value = true;
   try {
     await passwordLogin(username.value.trim(), password.value);
@@ -79,13 +81,13 @@ async function go() {
     await refreshAll().catch(() => {});
     // İlk girişten sonra bir kez sorulur; cevap Ayarlar > Güvenlik'ten değiştirilebilir.
     if (!settings.biometricAsked && (await biometricAvailable())) {
-      const ok = await Dialogs.confirm({ title: 'Biyometrik giriş', message: 'Bundan sonra uygulamayı parmak izi ya da yüzünle açmak ister misin?', okButtonText: 'Aç', cancelButtonText: 'Şimdi değil' });
+      const ok = await Dialogs.confirm({ title: t('bio.title'), message: t('bio.offer'), okButtonText: t('bio.enable'), cancelButtonText: t('common.notNow') });
       setSetting('biometricAsked', true);
       if (ok && (await verifyBiometric())) setSetting('biometric', true);
     }
     $navigateTo(Main, { clearHistory: true, animated: false });
   } catch (e: any) {
-    error.value = e?.message || 'Giriş yapılamadı';
+    error.value = e?.message || t('auth.failed');
   } finally { busy.value = false; }
 }
 </script>
@@ -98,4 +100,5 @@ async function go() {
 .btn2 { border-width: 1; border-color: var(--line); border-radius: 14; height: 50; background-color: var(--surface); }
 .btnt2 { font-family: "Onest-SemiBold"; font-size: 15; color: var(--fg); text-align: center; vertical-align: center; }
 .stripe-acc { background-color: var(--acc); }
+.lang { font-size: 14; font-family: "Onest-Medium"; color: var(--acc-text); padding: 6 12; }
 </style>

@@ -19,5 +19,8 @@
     "@types/node": "^20.0.0",
     "tailwindcss": "^4.0.0",
     "typescript": "~6.0.0"
+  },
+  "scripts": {
+    "i18n:check": "python3 tools/check_i18n.py && tsc --ignoreConfig --noEmit --skipLibCheck --target es2020 --module esnext --moduleResolution bundler app/i18n/en.ts"
   }
 }

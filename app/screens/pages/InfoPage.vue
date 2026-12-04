@@ -1,7 +1,7 @@
 <template>
   <Page actionBarHidden="true">
     <GridLayout rows="auto, *">
-      <PageHead row="0" :title="title" />
+      <PageHead row="0" :title="t(title)" />
       <PullToRefresh row="1" @refresh="onRefresh">
         <ScrollView>
           <StackLayout padding="0 16 24 16">
@@ -16,10 +16,10 @@
                     <Label v-if="r.v" col="1" :text="r.v" class="w6 num" textWrap="true" marginLeft="12" verticalAlignment="center" maxWidth="180" textAlignment="right" />
                   </GridLayout>
                 </StackLayout>
-                <Label v-else :text="sec.empty || 'Kayıt yok.'" class="card muted" textWrap="true" />
+                <Label v-else :text="sec.empty || t('common.noRecords')" class="card muted" textWrap="true" />
               </StackLayout>
-              <IbanCard v-if="title === 'Ücret bilgileri'" :current="raw?.iban || null" @saved="load" />
-              <Label v-if="page.note" :text="page.note" class="s" textWrap="true" marginTop="14" />
+              <IbanCard v-if="title === 'more.fees'" :current="raw?.iban || null" @saved="load" />
+              <Label v-if="page.note" :text="t(page.note)" class="s" textWrap="true" marginTop="14" />
             </template>
           </StackLayout>
         </ScrollView>
@@ -29,7 +29,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'nativescript-vue';
+import { ref, computed, onMounted } from 'nativescript-vue';
+import { t } from '../../lib/i18n';
 import PageHead from '../../components/PageHead.vue';
 import IbanCard from '../../components/IbanCard.vue';
 import { api } from '../../lib/data';
@@ -39,14 +40,16 @@ import { ApplicationSettings } from '@nativescript/core';
 const props = defineProps<{ title: string }>();
 const page = PAGES[props.title];
 const raw = ref<any>(null);
-const sections = ref<Section[] | null>(null), busy = ref(false), err = ref('');
+const busy = ref(false), err = ref('');
+// Bölümler yanıttan her çizimde kurulur: dil değişince metinler de değişir.
+const sections = computed<Section[] | null>(() => { try { return raw.value ? page.build(raw.value) : null; } catch { return null; } });
 // Önce cihazdaki son yanıt (varsa), sonra sunucudan tazelenir.
 const cached = ApplicationSettings.getString('c:' + page.endpoint);
-if (cached) try { raw.value = JSON.parse(cached); sections.value = page.build(raw.value); } catch {}
+if (cached) try { raw.value = JSON.parse(cached); } catch {}
 async function load() {
   busy.value = true; err.value = '';
-  try { raw.value = await api(page.endpoint); sections.value = page.build(raw.value); }
-  catch (e: any) { if (!sections.value) err.value = 'Yüklenemedi. İnternet bağlantını kontrol et.'; }
+  try { raw.value = await api(page.endpoint); }
+  catch (e: any) { if (!raw.value) err.value = t('common.loadFailed'); }
   finally { busy.value = false; }
 }
 async function onRefresh(e: any) { await load(); e.object.refreshing = false; }

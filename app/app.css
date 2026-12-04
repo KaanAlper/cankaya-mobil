@@ -101,3 +101,15 @@ Page { background-color: var(--bg); }
 .sheet { background-color: var(--bg); border-radius: 20 20 0 0; max-height: 88%; }
 .grab { width: 40; height: 5; border-radius: 3; background-color: var(--faint); horizontal-align: center; }
 .toast { background-color: var(--fg); color: var(--bg); padding: 10 16; border-radius: 10; font-size: 14; margin-bottom: 16; }
+
+/* Vurgu renkleri (lib/settings.ts ACCENTS ile aynı) */
+.ns-root.acc-yellow { --acc: #FFC20E; --acc-ink: #111111; --acc-text: #7c6000; }
+.ns-root.acc-orange { --acc: #f2701f; --acc-ink: #ffffff; --acc-text: #ad470a; }
+.ns-root.acc-green { --acc: #1d9656; --acc-ink: #ffffff; --acc-text: #16774a; }
+.ns-root.acc-blue { --acc: #2d6be0; --acc-ink: #ffffff; --acc-text: #2357bd; }
+.ns-root.acc-rose { --acc: #d6447a; --acc-ink: #ffffff; --acc-text: #ab2f5c; }
+.ns-root.ns-dark.acc-yellow { --acc-text: #FFC20E; }
+.ns-root.ns-dark.acc-orange { --acc-text: #ff9c5c; }
+.ns-root.ns-dark.acc-green { --acc-text: #62d49c; }
+.ns-root.ns-dark.acc-blue { --acc-text: #8bb0ff; }
+.ns-root.ns-dark.acc-rose { --acc-text: #ff90b6; }

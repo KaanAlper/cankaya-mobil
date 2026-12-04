@@ -24,6 +24,7 @@
 
 <script setup lang="ts">
 import { computed } from 'nativescript-vue';
+import { t } from '../lib/i18n';
 import { courseName, Exam } from '../lib/data';
 import { GUNK, pd, dShort, rel, dayDiff, examType, place, courseColors } from '../lib/format';
 import { dark } from '../lib/theme';
@@ -31,5 +32,5 @@ import { openCourse } from '../lib/nav';
 const props = defineProps<{ e: Exam; last?: boolean }>();
 const c = computed(() => courseColors(props.e.course_code, dark.value));
 const near = computed(() => { const n = dayDiff(props.e.date); return n >= 0 && n <= 1; });
-const placesText = computed(() => { const p = props.e.places; return p.length === 0 ? 'Salon henüz açıklanmadı' : p.length <= 2 ? p.map(place).join(', ') : `${place(p[0])} ve ${p.length - 1} salon daha`; });
+const placesText = computed(() => { const p = props.e.places; return p.length === 0 ? t('exam.roomTbd') : p.length <= 2 ? p.map(place).join(', ') : t('exam.moreRooms', { first: place(p[0]), count: p.length - 1 }); });
 </script>

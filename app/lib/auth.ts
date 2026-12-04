@@ -2,6 +2,7 @@
 // GEÇİCİ: Bilgi İşlem mobil client tanımlayana kadar web portalının public client'ı (sql-spa)
 // ve onun yönlendirme adresi kullanılıyor. Şifre uygulamadan geçmez; giriş okulun sayfasında yapılır.
 // Mobil client gelince yalnız CLIENT_ID ve REDIRECT değişir.
+import { t, i18n } from './i18n';
 import { ApplicationSettings, Http } from '@nativescript/core';
 
 declare const java: any;
@@ -33,7 +34,7 @@ export function authorizeUrl(): string {
   const state = b64url(randomBytes(16));
   pending = { verifier, state };
   const q = {
-    client_id: CLIENT_ID, redirect_uri: REDIRECT, response_type: 'code', response_mode: 'query',
+    client_id: CLIENT_ID, redirect_uri: REDIRECT, response_type: 'code', response_mode: 'query', ui_locales: i18n.lang, // Keycloak hata mesajı seçili dilde
     scope: 'openid', state, code_challenge: b64url(sha256(verifier)), code_challenge_method: 'S256',
   };
   return `${ISSUER}/protocol/openid-connect/auth?` + Object.entries(q).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
@@ -65,7 +66,7 @@ async function tokenRequest(body: Record<string, string>): Promise<Tokens> {
 }
 
 export async function exchangeCode(code: string) {
-  if (!pending) throw new Error('Giriş başlatılmadı');
+  if (!pending) throw new Error(t('auth.notStarted'));
   const v = pending.verifier; pending = null;
   return tokenRequest({ grant_type: 'authorization_code', client_id: CLIENT_ID, code, redirect_uri: REDIRECT, code_verifier: v });
 }
@@ -96,7 +97,7 @@ export async function passwordLogin(username: string, password: string) {
     html = r.content!.toString(); break;
   }
   const action = html.match(/<form[^>]*id="kc-form-login"[^>]*action="([^"]+)"/)?.[1] || html.match(/action="([^"]*login-actions\/authenticate[^"]*)"/)?.[1];
-  if (!action) throw new Error('Giriş sayfası okunamadı');
+  if (!action) throw new Error(t('auth.pageUnreadable'));
 
   // 2) Formu gönder.
   const r = await Http.request({
@@ -111,7 +112,7 @@ export async function passwordLogin(username: string, password: string) {
   // Hata metni sayfadan alınır (ör. "Geçersiz kullanıcı adı veya şifre").
   const page = r.content?.toString() || '';
   const msg = page.match(/id="input-error"[^>]*>\s*([^<]+)/)?.[1] || page.match(/kc-feedback-text"?[^>]*>\s*([^<]+)/)?.[1];
-  throw new Error(msg ? msg.trim() : 'Giriş yapılamadı');
+  throw new Error(msg ? msg.trim() : t('auth.failed'));
 }
 
 export function hasSession() { return !!ApplicationSettings.getString('rt'); }
@@ -120,7 +121,7 @@ export function hasSession() { return !!ApplicationSettings.getString('rt'); }
 export async function accessToken(): Promise<string> {
   if (tokens && Date.now() < tokens.exp) return tokens.access;
   const rt = tokens?.refresh || ApplicationSettings.getString('rt');
-  if (!rt) throw new Error('Oturum yok');
+  if (!rt) throw new Error(t('auth.noSession'));
   try { return (await tokenRequest({ grant_type: 'refresh_token', client_id: CLIENT_ID, refresh_token: rt })).access; }
   catch (e) { signOut(); throw e; }
 }

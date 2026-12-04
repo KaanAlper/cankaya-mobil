@@ -1,8 +1,8 @@
 <template>
   <GridLayout rows="auto, *">
     <StackLayout row="0" padding="16 16 0 16">
-      <Label text="Program" class="h1" marginTop="4" marginBottom="16" />
-      <Seg :options="[['ders', 'Ders programı'], ['sinav', 'Sınav takvimi']]" v-model="seg" @change="(v, d) => anim(pane, d)" />
+      <Label :text="t('program.title')" class="h1" marginTop="4" marginBottom="16" />
+      <Seg :options="[['ders', 'program.classes'], ['sinav', 'program.exams']]" v-model="seg" @change="(v, d) => anim(pane, d)" />
     </StackLayout>
 
     <GridLayout row="1" ref="pane">
@@ -23,7 +23,7 @@
             <Label :text="`${b.code} · ${b.sec} · ${b.places.map(place).join(' · ')}`" class="bm" textWrap="true" :style="{ color: cc(b.code).ink }" />
           </StackLayout>
           <StackLayout v-if="nowTop !== null" :top="nowTop + 10" left="44" :width="W - 44" height="2" class="nowline" />
-          <Label v-if="!laid.length" top="40" left="0" :width="W" text="Bu gün ders yok." class="card muted" />
+          <Label v-if="!laid.length" top="40" left="0" :width="W" :text="t('program.noClassesDay')" class="card muted" />
         </AbsoluteLayout>
       </GridLayout>
 
@@ -32,14 +32,14 @@
         <StackLayout padding="0 16 24 16">
           <StackLayout class="list">
             <GridLayout columns="*, auto" class="row last" @tap="doneOpen = !doneOpen">
-              <StackLayout col="0"><Label text="Tamamlanan sınavlar" class="t" /><Label :text="`${done.length} sınav`" class="s" /></StackLayout>
+              <StackLayout col="0"><Label :text="t('program.doneExams')" class="t" /><Label :text="t('program.examCount', { count: done.length })" class="s" /></StackLayout>
               <Icon col="1" :name="doneOpen ? 'down' : 'right'" :size="18" class="faint" />
             </GridLayout>
             <StackLayout v-if="doneOpen" opacity="0.6">
               <ExamRow v-for="e in done" :key="e.course_code + e.date + e.exam_no" :e="e" />
             </StackLayout>
           </StackLayout>
-          <Label text="Yaklaşan" class="h2" />
+          <Label :text="t('program.upcoming')" class="h2" />
           <StackLayout class="list">
             <ExamRow v-for="(e, i) in up" :key="e.course_code + e.date + e.exam_no" :e="e" :last="i === up.length - 1" />
           </StackLayout>
@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { ref, computed } from 'nativescript-vue';
 import { Screen } from '@nativescript/core';
 import Seg from '../components/Seg.vue';

@@ -11,14 +11,14 @@
               <Image src="~/images/cankaya_logo.png" width="44" height="44" />
             </GridLayout>
             <StackLayout col="1" marginLeft="12" verticalAlignment="center">
-              <Label text="Çankaya" class="brand" />
-              <Label text="Üniversitesi" class="brand2" />
+              <Label :text="t('brand.line1')" class="brand" />
+              <Label :text="t('brand.line2')" class="brand2" />
             </StackLayout>
-            <Label col="2" :text="initials" class="mono" verticalAlignment="center" @tap="accountMenu" accessibilityLabel="Hesap menüsü" />
+            <Label col="2" :text="initials" class="mono" verticalAlignment="center" @tap="accountMenu" :accessibilityLabel="t('account.menu')" />
           </GridLayout>
           <Label class="hello" textWrap="false">
             <FormattedString>
-              <Span text="Hoş geldiniz, " />
+              <Span :text="t('today.welcome') + ', '" />
               <Span :text="s.ad" fontFamily="Onest-Medium" />
             </FormattedString>
           </Label>
@@ -27,9 +27,9 @@
             <Label col="1" class="stat num">
               <FormattedString>
                 <Span :text="fmt(s.cum_gpa)" fontFamily="Onest-SemiBold" color="#f2f2f2" fontSize="15" />
-                <Span text=" GNO   " />
+                <Span :text="` ${t('notes.cgpaShort')}   `" />
                 <Span :text="`${rank.sira}/${rank.mevcut}`" fontFamily="Onest-SemiBold" color="#f2f2f2" fontSize="15" />
-                <Span text=" sıra" />
+                <Span :text="` ${t('today.rank')}`" />
               </FormattedString>
             </Label>
           </GridLayout>
@@ -40,18 +40,18 @@
       <StackLayout class="gutter">
         <!-- Şimdi / sıradaki / bitti -->
         <StackLayout v-if="cur" class="now" :style="{ backgroundColor: cc(cur.code).bg }">
-          <Label :text="`ŞİMDİ · ${cur.count} DERS SAATİ`" class="lbl" :style="{ color: cc(cur.code).ink }" />
+          <Label :text="t('today.nowLabel', { count: cur.count })" class="lbl" :style="{ color: cc(cur.code).ink }" />
           <Label :text="courseName(cur.code)" class="name" textWrap="true" />
           <Label :text="cur.places.map(place).join(' · ')" class="place" textWrap="true" />
-          <Label :text="`${cur.code} · Şube ${cur.sec} · ${slot(cur.start)}'de başladı`" class="meta" :style="{ color: cc(cur.code).ink }" />
+          <Label :text="`${cur.code} · ${t('today.section', { n: cur.sec })} · ${t('today.startedAt', { time: slot(cur.start) })}`" class="meta" :style="{ color: cc(cur.code).ink }" />
         </StackLayout>
         <StackLayout v-else-if="upNext" class="now" :style="{ backgroundColor: cc(upNext.code).bg }">
-          <Label :text="`SIRADAKİ · ${slot(upNext.start)}`" class="lbl" :style="{ color: cc(upNext.code).ink }" />
+          <Label :text="`${t('today.nextLabel')} · ${slot(upNext.start)}`" class="lbl" :style="{ color: cc(upNext.code).ink }" />
           <Label :text="courseName(upNext.code)" class="name" textWrap="true" />
           <Label :text="upNext.places.map(place).join(' · ')" class="place" textWrap="true" />
-          <Label :text="`${upNext.code} · Şube ${upNext.sec} · ${upNext.count} ders saati`" class="meta" :style="{ color: cc(upNext.code).ink }" />
+          <Label :text="`${upNext.code} · ${t('today.section', { n: upNext.sec })} · ${t('today.classHours', { count: upNext.count })}`" class="meta" :style="{ color: cc(upNext.code).ink }" />
         </StackLayout>
-        <Label v-else :text="todayBlocks.length ? 'Bugünkü derslerin bitti.' : 'Bugün dersin yok.'" class="card muted" />
+        <Label v-else :text="todayBlocks.length ? t('today.doneToday') : t('today.noClasses')" class="card muted" />
 
         <template v-if="later.length">
           <Label :text="laterLabel" class="h2" />
@@ -63,7 +63,7 @@
                 <Label textWrap="true" class="s">
                   <FormattedString>
                     <Span :text="` ${b.code} `" :backgroundColor="cc(b.code).bg" :color="cc(b.code).ink" fontFamily="Onest-SemiBold" fontSize="12" />
-                    <Span :text="`  ${b.places.map(place).join(' · ')} · ${b.count} saat${b.with.length ? ' · Aynı saatte ' + b.with.join(', ') : ''}`" />
+                    <Span :text="`  ${b.places.map(place).join(' · ')} · ${t('today.hours', { count: b.count })}${b.with.length ? ' · ' + t('today.sameTime', { codes: b.with.join(', ') }) : ''}`" />
                   </FormattedString>
                 </Label>
               </StackLayout>
@@ -72,7 +72,7 @@
         </template>
 
         <template v-if="nextExam">
-          <GridLayout columns="*, auto" class="h2"><Label col="0" text="Yaklaşan sınav" class="h2" margin="0" /><Label col="1" text="Tümü" class="more" @tap="toExams" /></GridLayout>
+          <GridLayout columns="*, auto" class="h2"><Label col="0" :text="t('today.nextExam')" class="h2" margin="0" /><Label col="1" :text="t('common.all')" class="more" @tap="toExams" /></GridLayout>
           <GridLayout class="card" columns="*, auto">
             <StackLayout col="0">
               <Label :text="courseName(nextExam.course_code)" class="t" textWrap="true" />
@@ -92,15 +92,15 @@
         </template>
 
         <GridLayout columns="auto, *, auto" class="h2">
-          <Label col="0" text="Yemekhane Menüsü" class="h2" margin="0" />
-          <Label col="1" text="Örnek menü" class="tag" horizontalAlignment="left" marginLeft="8" />
-          <Label col="2" text="Tümü" class="more" @tap="go(MenuPage)" />
+          <Label col="0" :text="t('today.menu')" class="h2" margin="0" />
+          <Label col="1" :text="t('menu.sample')" class="tag" horizontalAlignment="left" marginLeft="8" />
+          <Label col="2" :text="t('common.all')" class="more" @tap="go(MenuPage)" />
         </GridLayout>
         <StackLayout class="list">
           <template v-for="(m, i) in MENU" :key="i">
             <GridLayout v-if="m[0] === null" columns="*, auto" class="sub-h">
-              <Label col="0" :text="String(m[1]).toLocaleUpperCase('tr')" />
-              <Label col="1" v-if="i === 0" text="KALORİ" />
+              <Label col="0" :text="t(String(m[1])).toLocaleUpperCase(i18n.lang)" />
+              <Label col="1" v-if="i === 0" :text="t('menu.calories')" />
             </GridLayout>
             <GridLayout v-else columns="*, auto" class="row" :class="{ last: i === MENU.length - 1 }" padding="9 0">
               <Label col="0" :text="m[0]" />
@@ -109,7 +109,7 @@
           </template>
         </StackLayout>
 
-        <GridLayout columns="*, auto" class="h2"><Label col="0" text="Akademik Takvim" class="h2" margin="0" /><Label col="1" text="Tümü" class="more" @tap="go(Calendar)" /></GridLayout>
+        <GridLayout columns="*, auto" class="h2"><Label col="0" :text="t('calendar.title')" class="h2" margin="0" /><Label col="1" :text="t('common.all')" class="more" @tap="go(Calendar)" /></GridLayout>
         <StackLayout class="list">
           <GridLayout v-for="(it, i) in cal" :key="it.name + it.start" columns="56, *" class="row" :class="{ last: i === cal.length - 1 }">
             <Label col="0" :text="dShort(it.start)" class="time num" />
@@ -120,7 +120,7 @@
           </GridLayout>
         </StackLayout>
 
-        <GridLayout columns="*, auto" class="h2"><Label col="0" text="Duyurular" class="h2" margin="0" /><Label col="1" text="Tümü" class="more" @tap="go(Announcements)" /></GridLayout>
+        <GridLayout columns="*, auto" class="h2"><Label col="0" :text="t('announcements.title')" class="h2" margin="0" /><Label col="1" :text="t('common.all')" class="more" @tap="go(Announcements)" /></GridLayout>
         <StackLayout class="list">
           <StackLayout v-for="(a, i) in state.announcements.slice(0, 3)" :key="i" class="row" :class="{ last: i === 2 }">
             <Label :text="a.subject" class="t" textWrap="true" />
@@ -136,17 +136,18 @@
     <StackLayout @tap="closeMenu" />
     <StackLayout class="amenu" horizontalAlignment="right" verticalAlignment="top" @loaded="popIn">
       <Label :text="`${state.summary.profile.ad} ${state.summary.profile.soyad}`" class="s" padding="12 16 8 16" />
-      <Label text="Ayarlar" class="ami" @tap="menuSettings" />
-      <Label text="Çıkış yap" class="ami" color="#e5484d" @tap="menuLogout" />
+      <Label :text="t('settings.title')" class="ami" @tap="menuSettings" />
+      <Label :text="t('account.signOut')" class="ami" color="#e5484d" @tap="menuLogout" />
     </StackLayout>
   </GridLayout>
   </GridLayout>
 </template>
 
 <script setup lang="ts">
+import { t, i18n } from '../lib/i18n';
 import { computed } from 'nativescript-vue';
 import { state, blocks, bStart, bEnd, courseName } from '../lib/data';
-import { GUN, AY, fmt, slot, place, rel, dLong, dShort, today, examType, courseColors } from '../lib/format';
+import { GUN, AY, dm, fmt, slot, place, rel, dLong, dShort, today, examType, courseColors } from '../lib/format';
 import { dark } from '../lib/theme';
 import { $navigateTo, ref } from 'nativescript-vue';
 import { ui, onBack } from '../lib/nav';
@@ -169,7 +170,7 @@ function closeMenu() { menuOpen.value = false; menuBack?.(); menuBack = null; }
 function menuSettings() { closeMenu(); $navigateTo(Settings); }
 async function menuLogout() {
   closeMenu();
-  if (await Dialogs.confirm({ title: 'Çıkış yap', message: 'Oturumun kapatılsın mı?', okButtonText: 'Çıkış yap', cancelButtonText: 'Vazgeç' })) {
+  if (await Dialogs.confirm({ title: t('account.signOut'), message: t('account.signOutQuestion'), okButtonText: t('account.signOut'), cancelButtonText: t('common.cancel') })) {
     signOut(); clearCache(); clearMailCreds(); $navigateTo(Login, { clearHistory: true, animated: false });
   }
 }
@@ -185,7 +186,8 @@ const minsNow = now.getHours() * 60 + now.getMinutes();
 const day = now.getDay();
 const s = computed(() => state.summary.profile);
 const rank = computed(() => state.summary.rank);
-const dateLine = `${now.getDate()} ${AY[now.getMonth()]} ${GUN[day]}`;
+// TR: "4 Aralık Cuma", EN: "Friday, December 4"
+const dateLine = computed(() => (i18n.lang === 'en' ? `${GUN[day]}, ${dm(now.getDate(), AY[now.getMonth()])}` : `${dm(now.getDate(), AY[now.getMonth()])} ${GUN[day]}`));
 const cc = (code: string) => courseColors(code, dark.value);
 
 const todayBlocks = computed(() => (day >= 1 && day <= 5 ? blocks(day) : []));
@@ -199,10 +201,10 @@ const later = computed(() => {
   const nd = day >= 5 || day === 0 ? 1 : day + 1;
   return blocks(nd);
 });
-const laterLabel = computed(() => (cur.value || upNext.value ? 'Sonra' : day >= 5 || day === 0 ? 'Pazartesi' : 'Yarın'));
+const laterLabel = computed(() => (cur.value || upNext.value ? t('today.later') : day >= 5 || day === 0 ? GUN[1] : t('date.tomorrow')));
 
 const nextExam = computed(() => [...state.exams].filter(e => e.date >= today()).sort((a, b) => a.date.localeCompare(b.date))[0]);
-const examPlaces = (p: string[]) => (p.length === 0 ? 'Salon henüz açıklanmadı' : p.length <= 2 ? p.map(place).join(', ') : `${place(p[0])} ve ${p.length - 1} salon daha`);
+const examPlaces = (p: string[]) => (p.length === 0 ? t('exam.roomTbd') : p.length <= 2 ? p.map(place).join(', ') : t('exam.moreRooms', { first: place(p[0]), count: p.length - 1 }));
 const cal = computed(() => (state.calendar.semesters.find((x: any) => x.current)?.items || []).filter((i: any) => (i.end || i.start) >= today()).slice(0, 3));
 </script>
 

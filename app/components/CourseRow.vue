@@ -3,7 +3,7 @@
   <StackLayout class="cr" :class="{ last }">
     <GridLayout columns="auto, *, auto, 28" @tap="toggle" paddingTop="12" paddingBottom="12">
       <Label col="0" :text="` ${c.course_code} · ${c.section} `" class="chip" :style="{ backgroundColor: cc.bg, color: cc.ink }" verticalAlignment="top" marginTop="2" />
-      <Label col="1" :text="c.ad" class="t" textWrap="true" marginLeft="10" />
+      <Label col="1" :text="loc(c, 'ad')" class="t" textWrap="true" marginLeft="10" />
       <!-- Harf notu yalnız girildiğinde; ağırlıklar sistemde olmadığından ara ortalama gösterilmez. -->
       <Label v-if="c.letter_grade" col="2" :text="c.letter_grade" class="grade" marginLeft="8" />
       <Icon col="3" :name="open ? 'down' : 'right'" :size="18" class="faint" />
@@ -12,22 +12,23 @@
       <GridLayout v-for="it in items" :key="it.key" columns="*, auto" class="it">
         <StackLayout col="0">
           <Label :text="it.label" class="t" fontFamily="Onest-Regular" />
-          <Label v-if="it.avg != null" :text="`Sınıf ortalaması ${fmt0(it.avg)}`" class="s num" />
+          <Label v-if="it.avg != null" :text="t('course.classAvg', { avg: fmt0(it.avg) })" class="s num" />
         </StackLayout>
-        <Label col="1" :text="it.score != null ? fmt0(it.score) : 'Açıklanmadı'" :class="it.score != null ? 'w6 num' : 'faint'" verticalAlignment="center" />
+        <Label col="1" :text="it.score != null ? fmt0(it.score) : t('course.notAnnounced')" :class="it.score != null ? 'w6 num' : 'faint'" verticalAlignment="center" />
       </GridLayout>
       <GridLayout v-if="att" columns="*, auto" class="it">
-        <Label col="0" text="Devamsızlık" class="t" fontFamily="Onest-Regular" />
-        <Label col="1" :text="`${att.not_attended} / ${att.total} ders`" class="w6 num" />
+        <Label col="0" :text="t('course.absence')" class="t" fontFamily="Onest-Regular" />
+        <Label col="1" :text="t('course.absenceCount', { missed: att.not_attended, total: att.total })" class="w6 num" />
       </GridLayout>
       <StackLayout orientation="horizontal" class="ghost" marginTop="12" horizontalAlignment="left" @tap="openSheet('stats', { code: c.course_code })">
-        <Label text="İstatistik" class="w5" fontSize="14" />
+        <Label :text="t('course.stats')" class="w5" fontSize="14" />
       </StackLayout>
     </StackLayout>
   </StackLayout>
 </template>
 
 <script setup lang="ts">
+import { t, loc } from '../lib/i18n';
 import { computed } from 'nativescript-vue';
 import Icon from './Icon.vue';
 import { state } from '../lib/data';
@@ -39,8 +40,8 @@ const cc = computed(() => courseColors(props.c.course_code, dark.value));
 const open = computed(() => ui.openCourse === props.c.course_code);
 const toggle = () => (ui.openCourse = open.value ? '' : props.c.course_code);
 // Web'deki sütunlar: Vize 1, Vize 2, Laboratuvar, Ödev, Ekstra, Final (API: md1, md2, lab, hw, ekstra, final).
-const KEYS: [string, string][] = [['md1', 'Vize 1'], ['md2', 'Vize 2'], ['lab', 'Laboratuvar'], ['hw', 'Ödev'], ['ekstra', 'Ekstra'], ['final', 'Final']];
-const items = computed(() => KEYS.map(([k, l]) => ({ key: k, label: props.c[k]?.name || l, score: props.c[k]?.score, avg: props.c[k]?.class_avg })));
+const KEYS = ['md1', 'md2', 'lab', 'hw', 'ekstra', 'final'];
+const items = computed(() => KEYS.map(k => ({ key: k, label: props.c[k]?.name || t(`course.item.${k}`), score: props.c[k]?.score, avg: props.c[k]?.class_avg })));
 const att = computed(() => state.attendance?.courses?.find((a: any) => a.course_code === props.c.course_code && a.counts)?.counts);
 </script>
 

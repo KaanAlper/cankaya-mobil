@@ -5,7 +5,7 @@
       <!-- Arama: bina, derslik ya da hoca (haritanın üstünde yüzer). -->
       <GridLayout columns="auto, *, auto" class="sbar" margin="10 16 8 16" verticalAlignment="top">
         <Icon col="0" name="left" :size="20" class="acct" @tap="$navigateBack()" padding="0 10 0 4" />
-        <TextField ref="tf" col="1" v-model="q" hint="Bina, derslik ya da hoca ara" class="sin" returnKeyType="search" autocorrect="false" />
+        <TextField ref="tf" col="1" v-model="q" :hint="t('map.search')" class="sin" returnKeyType="search" autocorrect="false" />
         <Icon v-if="q" col="2" name="x" :size="18" class="faint" @tap="clear" padding="0 6" />
       </GridLayout>
 
@@ -19,8 +19,8 @@
             </GridLayout>
           </StackLayout>
         </ScrollView>
-        <Label v-else-if="q.trim()" text="Eşleşen bina, derslik ya da hoca yok." class="card muted" verticalAlignment="top" margin="0 16" />
-        <Label text="© OpenStreetMap katkıcıları" class="attr" verticalAlignment="bottom" horizontalAlignment="left" />
+        <Label v-else-if="q.trim()" :text="t('map.noMatch')" class="card muted" verticalAlignment="top" margin="0 16" />
+        <Label :text="t('map.attribution')" class="attr" verticalAlignment="bottom" horizontalAlignment="left" />
 
         <!-- Hoca kartı ve haftalık program -->
         <GridLayout v-if="person" rows="*, auto">
@@ -32,15 +32,15 @@
                 <Label :text="person.name" class="h1" fontSize="22" textWrap="true" />
                 <Label :text="[person.title, person.sites.map(s => s.toUpperCase()).join(', ')].filter(Boolean).join(' · ')" class="s" marginBottom="12" textWrap="true" />
                 <StackLayout class="list">
-                  <GridLayout v-if="person.office" columns="80, *" class="row"><Label text="Ofis" class="s" /><Label col="1" :text="person.office + (bcode(person.office) ? ` · ${bcode(person.office)} Blok` : '')" class="t" /></GridLayout>
-                  <GridLayout v-if="person.email" columns="80, *" class="row"><Label text="E-posta" class="s" /><Label col="1" :text="person.email" class="t" textWrap="true" /></GridLayout>
-                  <GridLayout v-if="person.phone" columns="80, *" class="row last"><Label text="Telefon" class="s" /><Label col="1" :text="person.phone" class="t" /></GridLayout>
+                  <GridLayout v-if="person.office" columns="80, *" class="row"><Label :text="t('map.office')" class="s" /><Label col="1" :text="person.office + (bcode(person.office) ? ` · ${t('map.block', { code: bcode(person.office) })}` : '')" class="t" /></GridLayout>
+                  <GridLayout v-if="person.email" columns="80, *" class="row"><Label :text="t('map.email')" class="s" /><Label col="1" :text="person.email" class="t" textWrap="true" /></GridLayout>
+                  <GridLayout v-if="person.phone" columns="80, *" class="row last"><Label :text="t('map.phone')" class="s" /><Label col="1" :text="person.phone" class="t" /></GridLayout>
                 </StackLayout>
-                <Label text="Haftalık program" class="h2" />
+                <Label :text="t('map.weekly')" class="h2" />
                 <ActivityIndicator v-if="progBusy" busy="true" />
-                <Label v-else-if="!person.prog" text="Bu kişinin haftalık programı sitede yok." class="card muted" textWrap="true" />
+                <Label v-else-if="!person.prog" :text="t('map.noProgram')" class="card muted" textWrap="true" />
                 <Label v-else-if="progErr" :text="progErr" class="card muted" textWrap="true" />
-                <StackLayout v-else-if="!prog.length" class="card"><Label text="Bu hafta programda ders yok." class="muted" /></StackLayout>
+                <StackLayout v-else-if="!prog.length" class="card"><Label :text="t('map.emptyProgram')" class="muted" /></StackLayout>
                 <template v-else>
                   <StackLayout v-for="d in progDays" :key="d.day">
                     <Label :text="d.day" class="pday" />
@@ -54,8 +54,8 @@
                           <Label textWrap="true">
                             <FormattedString>
                               <Span :text="` ${p.code} `" :backgroundColor="cc(p.code).bg" :color="cc(p.code).ink" fontFamily="Onest-SemiBold" fontSize="13" />
-                              <Span :text="`  ${p.type}`" fontFamily="Onest-Medium" fontSize="14" />
-                              <Span :text="` · şube ${p.sec}`" fontSize="13" class="muted" />
+                              <Span :text="`  ${TYPE[p.type] ? t(TYPE[p.type]) : p.type}`" fontFamily="Onest-Medium" fontSize="14" />
+                              <Span :text="` · ${t('map.section', { n: p.sec })}`" fontSize="13" class="muted" />
                             </FormattedString>
                           </Label>
                           <Label :text="p.place" class="s" textWrap="true" marginTop="3" />
@@ -74,13 +74,14 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '../../lib/i18n';
 import { ref, computed, onUnmounted } from 'nativescript-vue';
 import { Http } from '@nativescript/core';
 import { LatLng, LatLngBounds, CameraPosition } from '@nativescript-community/ui-maplibre';
 import Icon from '../../components/Icon.vue';
 import { state } from '../../lib/data';
 import { dark } from '../../lib/theme';
-import { courseColors } from '../../lib/format';
+import { courseColors, GUN } from '../../lib/format';
 import { onBack } from '../../lib/nav';
 
 const campus = require('../../data/campus.json');
@@ -99,14 +100,14 @@ const norm = (s: string) => (s || '').toLocaleLowerCase('tr').normalize('NFD').r
 // Derslikler öğrencinin programındaki salonlardan (ör. "B-08 Hukuk-Mimarlık Amfi").
 const rooms = computed(() => [...new Set(state.schedule.map(c => c.place).filter(p => p && p !== 'Belirsiz'))]);
 const results = computed(() => {
-  const t = norm(q.value.trim()); if (!t) return [];
+  const qq = norm(q.value.trim()); if (!qq) return [];
   const out: any[] = [];
   for (const f of campus.buildings.features) {
     const p = f.properties; if (!p.title) continue;
-    if (norm(`${p.title} ${p.name}`).includes(t)) out.push({ key: 'b' + p.title + p.name, kind: 'Bina', title: p.title, sub: p.code ? p.name : '', b: p });
+    if (norm(`${p.title} ${p.name}`).includes(qq)) out.push({ key: 'b' + p.title + p.name, kind: t('map.building'), title: p.title, sub: p.code ? p.name : '', b: p });
   }
-  for (const r of rooms.value) if (norm(r).includes(t)) out.push({ key: 'r' + r, kind: 'Derslik', title: r.replace(' (MERKEZ KAMPÜS)', ''), sub: bcode(r) ? `${bcode(r)} Blok` : '', room: r });
-  for (const s of staff) if (norm(`${s.name} ${s.office}`).includes(t)) out.push({ key: 's' + s.email + s.name, kind: 'Hoca', title: s.name, sub: [s.title, s.office && `Ofis ${s.office}`, s.sites.map((x: string) => x.toUpperCase()).join(', ')].filter(Boolean).join(' · '), person: s });
+  for (const r of rooms.value) if (norm(r).includes(qq)) out.push({ key: 'r' + r, kind: t('map.room'), title: r.replace(' (MERKEZ KAMPÜS)', ''), sub: bcode(r) ? t('map.block', { code: bcode(r) }) : '', room: r });
+  for (const s of staff) if (norm(`${s.name} ${s.office}`).includes(qq)) out.push({ key: 's' + s.email + s.name, kind: t('map.instructor'), title: s.name, sub: [s.title, s.office && t('map.officeOf', { office: s.office }), s.sites.map((x: string) => x.toUpperCase()).join(', ')].filter(Boolean).join(' · '), person: s });
   return out.slice(0, 40);
 });
 
@@ -170,18 +171,20 @@ const closePerson = () => { person.value = null; backOff?.(); backOff = null; };
 const dismiss = () => sheetOut(sheetV.value?.nativeView, scrim.value?.nativeView, closePerson);
 
 // Haftalık program: okulun sitesindeki tablo (table-ders) canlı okunur, günlere göre gruplanır.
-const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+const DAYS = [1, 2, 3, 4, 5, 6, 0].map(i => () => GUN[i]); // sitedeki sütun sırası Pazartesi→Pazar
 const cc = (code: string) => courseColors(code, dark.value);
-const progDays = computed(() => DAYS.map((day, di) => ({ day, items: prog.value.filter(p => p.di === di) })).filter(d => d.items.length));
+// Sitedeki ders türü (Türkçe) → anahtar; bilinmeyen tür olduğu gibi gösterilir.
+const TYPE: Record<string, string> = { Teorik: 'map.type.theory', Uygulama: 'map.type.practice', Laboratuvar: 'map.type.lab' };
+const progDays = computed(() => DAYS.map((day, di) => ({ day: day(), items: prog.value.filter(p => p.di === di) })).filter(d => d.items.length));
 async function loadProgram(url: string) {
   prog.value = []; progErr.value = ''; if (!url) return;
   progBusy.value = true;
   try {
     const r = await Http.request({ url: encodeURI(url), method: 'GET', timeout: 20000 });
     const html = r.content!.toString();
-    const t = html.slice(html.indexOf('table-ders'), html.indexOf('</table>', html.indexOf('table-ders')));
+    const tbl = html.slice(html.indexOf('table-ders'), html.indexOf('</table>', html.indexOf('table-ders')));
     const out: any[] = [];
-    for (const row of t.split(/<tr[^>]*>/).slice(2)) {
+    for (const row of tbl.split(/<tr[^>]*>/).slice(2)) {
       const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim());
       const h = parseInt(((cells[0] || '').split('/')[1] || cells[0] || '').slice(0, 2), 10);
       if (isNaN(h)) continue;
@@ -200,7 +203,7 @@ async function loadProgram(url: string) {
       if (l) { l.n++; continue; } merged.push({ ...p, n: 1 });
     }
     prog.value = merged.sort((a, b) => a.di - b.di || a.h - b.h).map(p => ({ ...p, start: `${String(p.h).padStart(2, '0')}:20`, end: `${String(p.h + p.n).padStart(2, '0')}:10` }));
-  } catch (e: any) { progErr.value = 'Program okunamadı. İnternet bağlantını kontrol et.'; }
+  } catch (e: any) { progErr.value = t('map.programFailed'); }
   finally { progBusy.value = false; }
 }
 </script>

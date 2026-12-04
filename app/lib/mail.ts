@@ -1,4 +1,5 @@
 // Posta: işçiye komut gönderip yanıtı bekleyen ince istemci + ekranların paylaştığı durum.
+import { t } from './i18n';
 import { reactive } from 'nativescript-vue';
 import { SecureStorage } from '@nativescript/secure-storage';
 
@@ -22,14 +23,15 @@ export function saveMailCreds(studentNo: string, pass: string) { secure.setSync(
 export function clearMailCreds() { secure.removeSync({ key: 'mailUser' }); secure.removeSync({ key: 'mailPass' }); }
 export const hasMailCreds = () => !!secure.getSync({ key: 'mailPass' });
 
-export const FOLDER_NAMES: Record<string, string> = { INBOX: 'Gelen kutusu', Starred: 'Yıldızlı', Sent: 'Gönderilenler', Drafts: 'Taslaklar', Archive: 'Arşiv', Trash: 'Çöp kutusu' };
+/** Klasör → i18n anahtarı. */
+export const FOLDER_NAMES: Record<string, string> = { INBOX: 'mail.folder.inbox', Starred: 'mail.folder.starred', Sent: 'mail.folder.sent', Drafts: 'mail.folder.drafts', Archive: 'mail.folder.archive', Trash: 'mail.folder.trash' };
 export const mail = reactive({ ready: false, error: '', total: 0, more: false, folder: 'INBOX', folders: [] as { path: string; total: number; unread: number }[], items: [] as any[], loading: false });
 
 let logged = false;
 async function ensureLogin() {
   if (logged) return;
   const user = secure.getSync({ key: 'mailUser' }), pass = secure.getSync({ key: 'mailPass' });
-  if (!pass) throw new Error('Posta için şifre gerekli');
+  if (!pass) throw new Error(t('mail.passwordNeeded'));
   await call('login', { user, pass }); logged = true;
 }
 export async function loadFolder(folder = mail.folder) {

@@ -1,11 +1,11 @@
 <template>
   <StackLayout>
-    <Label text="İade IBAN'ı" class="h2" />
+    <Label :text="t('iban.title')" class="h2" />
     <StackLayout class="card">
       <Label :text="IBAN_TEXT.info" class="s" textWrap="true" />
       <GridLayout columns="*, auto" marginTop="12">
         <Label col="0" :text="current?.masked || IBAN_TEXT.none" class="t num" textWrap="true" />
-        <Label v-if="current?.date" col="1" :text="`Kayıt: ${date(current.date)}`" class="s" verticalAlignment="center" />
+        <Label v-if="current?.date" col="1" :text="t('iban.savedOn', { date: date(current.date) })" class="s" verticalAlignment="center" />
       </GridLayout>
       <TextField v-model="iban" hint="TR00 0000 0000 0000 0000 0000 00" class="inp" autocapitalizationType="allCharacters" autocorrect="false" maxLength="32" @textChange="onType" marginTop="14" />
       <GridLayout columns="auto, *" marginTop="12" @tap="confirmed = !confirmed">
@@ -13,13 +13,14 @@
         <Label col="1" :text="IBAN_TEXT.confirm" class="s" textWrap="true" marginLeft="10" verticalAlignment="center" />
       </GridLayout>
       <Label v-if="msg" :text="msg" :class="ok ? 'okm' : 'err'" textWrap="true" marginTop="10" />
-      <GridLayout class="btn" marginTop="14" :opacity="busy ? 0.6 : 1" @tap="save"><Label :text="busy ? 'Kaydediliyor…' : 'IBAN kaydet'" class="btnt" /></GridLayout>
+      <GridLayout class="btn" marginTop="14" :opacity="busy ? 0.6 : 1" @tap="save"><Label :text="busy ? t('iban.saving') : t('iban.save')" class="btnt" /></GridLayout>
       <Label v-if="current?.masked" :text="IBAN_TEXT.replaceNote" class="s" textWrap="true" marginTop="8" />
     </StackLayout>
   </StackLayout>
 </template>
 
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { ref } from 'nativescript-vue';
 import { Dialogs } from '@nativescript/core';
 import { IBAN_TEXT, formatIban, ibanError, saveIban } from '../lib/iban';
@@ -33,7 +34,7 @@ async function save() {
   if (busy.value) return;
   msg.value = ibanError(iban.value, confirmed.value); ok.value = false;
   if (msg.value) return;
-  if (!(await Dialogs.confirm({ title: 'IBAN kaydet', message: `${iban.value}\n\n${IBAN_TEXT.replaceNote}`, okButtonText: 'Kaydet', cancelButtonText: 'Vazgeç' }))) return;
+  if (!(await Dialogs.confirm({ title: t('iban.save'), message: `${iban.value}\n\n${IBAN_TEXT.replaceNote}`, okButtonText: t('common.save'), cancelButtonText: t('common.cancel') }))) return;
   busy.value = true;
   try { await saveIban(iban.value); iban.value = ''; confirmed.value = false; ok.value = true; msg.value = IBAN_TEXT.saved; emit('saved'); }
   catch (e: any) { msg.value = e.message; }

@@ -86,7 +86,7 @@ const handlers: Record<string, (a: any) => any> = {
   read(a) {
     const f = openFolder(a.folder, true);
     try {
-      const m = f.getMessageByUID(a.uid); if (!m) throw new Error('İleti bulunamadı');
+      const m = f.getMessageByUID(a.uid); if (!m) throw new Error('not_found'); // ekranda mail.notFound olarak çevrilir
       const text = bodyText(m);
       if (!m.isSet(javax.mail.Flags.Flag.SEEN)) m.setFlag(javax.mail.Flags.Flag.SEEN, true);
       const to = m.getRecipients(javax.mail.Message.RecipientType.TO) || []; const cc = m.getRecipients(javax.mail.Message.RecipientType.CC) || [];

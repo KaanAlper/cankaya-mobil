@@ -1,4 +1,5 @@
 // Sekmeler arası gezinme: Program'da bir derse dokununca Notlar'da o ders açılır.
+import { t } from './i18n';
 import { reactive } from 'nativescript-vue';
 export const ui = reactive({ tab: 'today', progSeg: 'ders', notesSeg: 'donem', openCourse: '' as string, sheet: null as null | { kind: string; props?: any }, toast: '' });
 let toastTimer: any;
@@ -22,6 +23,6 @@ if (isAndroid) Application.android.on('activityBackPressed', (a: any) => {
   if (ui.openCourse) { ui.openCourse = ''; return; }
   if (ui.tab !== 'today') { ui.tab = 'today'; return; }
   if (asking) return; asking = true;
-  Dialogs.confirm({ title: 'Çıkış', message: 'Uygulamadan çıkmak istiyor musunuz?', okButtonText: 'Çık', cancelButtonText: 'Vazgeç' })
+  Dialogs.confirm({ title: t('nav.exitTitle'), message: t('nav.exitQuestion'), okButtonText: t('nav.exit'), cancelButtonText: t('common.cancel') })
     .then(ok => { asking = false; if (ok) Application.android.foregroundActivity?.finish(); });
 });

@@ -1,18 +1,18 @@
 <template>
   <Page actionBarHidden="true">
     <GridLayout rows="auto, *, auto">
-      <PageHead row="0" title="Not ortalaması hesapla" />
+      <PageHead row="0" :title="t('gpa.title')" />
       <ScrollView row="1">
         <StackLayout padding="0 16 24 16">
-          <Label text="Bu dönem aldığın derslere beklediğin harf notunu seç." class="s" textWrap="true" marginBottom="10" />
+          <Label :text="t('gpa.intro')" class="s" textWrap="true" marginBottom="10" />
           <StackLayout class="list">
             <StackLayout v-for="(c, i) in courses" :key="c.code" class="row" :class="{ last: i === courses.length - 1 }">
               <GridLayout columns="*, auto">
                 <StackLayout col="0">
-                  <Label :text="c.name" class="t" textWrap="true" />
-                  <Label :text="`${c.code} · ${c.credit} kredi${c.old ? ' · tekrar: önceki ' + c.old.grade : ''}`" class="s" />
+                  <Label :text="loc(c, 'name')" class="t" textWrap="true" />
+                  <Label :text="`${c.code} · ${t('common.credits', { n: c.credit })}${c.old ? ' · ' + t('gpa.retake', { grade: c.old.grade }) : ''}`" class="s" />
                 </StackLayout>
-                <Label col="1" :text="pick[c.code] || '—'" class="grade" :color="pick[c.code] ? gradeColor(pick[c.code]) : undefined" verticalAlignment="center" />
+                <Label col="1" :text="pick[c.code] || '—'" class="grade" :color="pick[c.code] ? gcol(pick[c.code]) : undefined" verticalAlignment="center" />
               </GridLayout>
               <ScrollView orientation="horizontal" scrollBarIndicatorVisible="false" marginTop="8">
                 <StackLayout orientation="horizontal">
@@ -21,19 +21,19 @@
               </ScrollView>
             </StackLayout>
           </StackLayout>
-          <Label v-if="!courses.length" text="Bu dönem kayıtlı ders bulunamadı." class="card muted" />
-          <Label text="Ortalama kredi ağırlıklıdır. Tekrar alınan dersin eski notu genel ortalamadan çıkarılır. Kesin sonuç dönem sonunda transkriptte görünür." class="s" textWrap="true" marginTop="14" />
+          <Label v-if="!courses.length" :text="t('gpa.noCourses')" class="card muted" />
+          <Label :text="t('gpa.note')" class="s" textWrap="true" marginTop="14" />
         </StackLayout>
       </ScrollView>
       <GridLayout row="2" columns="*, *" class="calcbar">
         <StackLayout col="0">
-          <Label text="Dönem ortalaması" class="s" />
+          <Label :text="t('gpa.term')" class="s" />
           <Label :text="termGpa == null ? '—' : fmt(termGpa)" class="big num" />
         </StackLayout>
         <StackLayout col="1">
-          <Label text="Tahmini GNO" class="s" />
+          <Label :text="t('gpa.estimatedCgpa')" class="s" />
           <Label :text="cumGpa == null ? '—' : fmt(cumGpa)" class="big num" />
-          <Label :text="`şu an ${fmt(base.gpa)}`" class="s" />
+          <Label :text="t('gpa.current', { gpa: fmt(base.gpa) })" class="s" />
         </StackLayout>
       </GridLayout>
     </GridLayout>
@@ -41,10 +41,14 @@
 </template>
 
 <script setup lang="ts">
+import { t, loc } from '../../lib/i18n';
 import { reactive, computed } from 'nativescript-vue';
 import PageHead from '../../components/PageHead.vue';
 import { state } from '../../lib/data';
 import { fmt, gradeColor } from '../../lib/format';
+import { dark } from '../../lib/theme';
+const PAL: Record<string, [string, string]> = { ok: ['#1d7a45', '#5fd08f'], mid: ['#9a7200', '#f5c84a'], warn: ['#c25a00', '#ff9a45'], bad: ['#c42b31', '#ff6b70'], fg: ['#111111', '#f2f2f2'] };
+const gcol = (g: string) => PAL[gradeColor(g)][dark.value ? 1 : 0];
 
 // 4'lük sistem katsayıları; transkriptteki puan/kredi oranlarından doğrulandı (DC ve FD aradaki yarım basamaklar).
 const POINT: Record<string, number> = { AA: 4, BA: 3.5, BB: 3, CB: 2.5, CC: 2, DC: 1.5, DD: 1, FD: 0.5, FF: 0 };
@@ -58,7 +62,7 @@ for (const t of tr?.terms || []) for (const c of t.courses || [])
   if (!c.superseded && !c.excluded && c.grade in POINT && c.credit) earlier.set(`${c.code} ${c.number}`, { grade: c.grade, credit: c.credit, points: c.points });
 
 const courses = computed(() => (state.taken?.main || []).filter((c: any) => c.kredi > 0)
-  .map((c: any) => ({ code: c.course_code, name: c.ad, credit: c.kredi, old: earlier.get(c.course_code) })));
+  .map((c: any) => ({ code: c.course_code, name: c.ad, name_en: c.ad_en, credit: c.kredi, old: earlier.get(c.course_code) })));
 const pick = reactive<Record<string, string>>({});
 const set = (code: string, g: string) => { pick[code] = pick[code] === g ? '' : g; };
 
