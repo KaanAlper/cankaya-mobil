@@ -21,9 +21,9 @@ export function openPopover(anchor: any, title: string, items: PopItem[]) {
   const p = anchor.getLocationRelativeTo(popRoot), a = anchor.getActualSize(), r = popRoot.getActualSize();
   const below = r.height - (p.y + a.height) - 90; // alttaki sekme çubuğu payı
   pop.above = below < 220 && p.y > below;
-  // Sağ yarıdaki öğede (ör. filtre) kutunun sağ kenarı öğeninkine, sol yarıda sol kenarı öğeninkine hizalanır. Kutu 280 dp.
+  // Sağ yarıdaki öğede (ör. filtre) kutu sayfanın sağ kenar boşluğuna (16) dayanır, sol yarıda öğenin sol kenarına hizalanır. Kutu 280 dp.
   const right = p.x + a.width / 2 > r.width / 2;
-  pop.x = Math.max(12, Math.min(right ? p.x + a.width - 280 : p.x, r.width - 292));
+  pop.x = right ? r.width - 16 - 280 : Math.max(16, Math.min(p.x, r.width - 296));
   pop.top = pop.above ? 0 : p.y + a.height + 6;
   pop.maxH = pop.above ? p.y - 20 : below;
   pop.title = title; pop.items = items; pop.open = true;
