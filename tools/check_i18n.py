@@ -17,13 +17,18 @@ used, bad, tr_left = set(), [], []
 for f in files:
     s = open(f, encoding='utf-8').read()
     s = re.sub(r'(?<![:\'"])//.*|/\*[\s\S]*?\*/|<!--[\s\S]*?-->', '', s)
-    for m in re.finditer(r"""(?<![\w.$])t\(\s*'([^']+)'""", s):
-        used.add(m.group(1))
-        if m.group(1) not in keys: bad.append((f, m.group(1)))
+    for m in re.finditer(r"""(?<![\w.$])t\(\s*'([^']+)'(\s*\+)?""", s):
+        k = m.group(1)
+        if m.group(2) or k.endswith('.'):  # t('ev.tab.' + k): önek kullanımı
+            used.update(x for x in keys if x.startswith(k)); continue
+        used.add(k)
+        if k not in keys: bad.append((f, k))
+    for m in re.finditer(r'"([a-z]+(?:\.[A-Za-z0-9_]+)+)"', s):  # label="ev.f.name" gibi
+        if m.group(1) in keys: used.add(m.group(1))
     # anahtar olarak geçen diğer dizgeler ('mail.folder.inbox' gibi)
     for m in re.finditer(r"'([a-z]+(?:\.[A-Za-z0-9_]+)+)'", s):
         if m.group(1) in keys: used.add(m.group(1))
-    for m in re.finditer(r"`(course\.item|accent|date|health\.reason|health\.status|dm\.reason|hd\.code|veh\.code|veh\.rel)\.\$\{", s): used.update(k for k in keys if k.startswith(m.group(1) + '.'))
+    for m in re.finditer(r"`(course\.item|accent|date|health\.reason|health\.status|dm\.reason|hd\.code|veh\.code|veh\.rel|ev\.code|ev\.status|ev\.tab|ev\.form|ev\.sem|ev\.reason)\.\$\{", s): used.update(k for k in keys if k.startswith(m.group(1) + '.'))
     code = re.sub(r'//.*|/\*[\s\S]*?\*/|<!--[\s\S]*?-->|<style[\s\S]*?</style>', '', s)
     for m in re.finditer(r"""(['"`])([^'"`\n]*[çğıöşüÇĞİÖŞÜ][^'"`\n]*)\1""", code):
         tr_left.append((f.split('/app/')[1], m.group(2)[:70]))
