@@ -297,7 +297,7 @@ export const en: Dict = {
   login: {
     biometric: "Sign in with fingerprint",
     empty: "Enter your username and password.",
-    note: "Your password is sent to the university's servers. For mail it is stored encrypted on this phone and deleted when you sign out.",
+    note: "Your password is sent only to the university's servers. It is not written to the phone; if you turn on biometric sign-in, it is kept in an encrypted vault that only your fingerprint or face can open.",
     password: "Password",
     passwordHint: "Your password",
     submit: "Sign in",
@@ -331,7 +331,7 @@ export const en: Dict = {
     noSubject: "(No subject)",
     passwordHint: "Your Student Information System password",
     passwordNeeded: "Password required for mail",
-    passwordNote: "University mail (IMAP) works with your password. It is stored encrypted on this phone and sent only to student.cankaya.edu.tr.",
+    passwordNote: "University mail (IMAP) works with your password. It is sent only to student.cankaya.edu.tr and is not written to the phone.",
     search: "Search sender or subject",
     subject: "Subject",
     to: "To",

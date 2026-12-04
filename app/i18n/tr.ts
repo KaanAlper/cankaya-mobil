@@ -297,7 +297,7 @@ export const tr = {
   login: {
     biometric: "Parmak iziyle gir",
     empty: "Kullanıcı adını ve şifreni yaz.",
-    note: "Şifren okulun sunucularına gönderilir. Posta için telefonda şifreli olarak saklanır; çıkış yapınca silinir.",
+    note: "Şifren yalnız okulun sunucularına gönderilir. Telefona yazılmaz; biyometrik girişi açarsan yalnız parmak izin ya da yüzünle açılabilen şifreli bir kasada saklanır.",
     password: "Şifre",
     passwordHint: "Şifren",
     submit: "Giriş yap",
@@ -331,7 +331,7 @@ export const tr = {
     noSubject: "(Konu yok)",
     passwordHint: "Öğrenci Bilgi Sistemi şifren",
     passwordNeeded: "Posta için şifre gerekli",
-    passwordNote: "Okul postası (IMAP) şifreyle çalışır. Şifren telefonda şifreli olarak saklanır ve yalnız student.cankaya.edu.tr'ye gönderilir.",
+    passwordNote: "Okul postası (IMAP) şifreyle çalışır. Şifren yalnız student.cankaya.edu.tr'ye gönderilir ve telefona yazılmaz.",
     search: "Gönderen ya da konu ara",
     subject: "Konu",
     to: "Kime",

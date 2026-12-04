@@ -61,11 +61,12 @@
     <!-- Soldan açılan klasör menüsü -->
     <GridLayout v-if="drawer" columns="*">
       <StackLayout backgroundColor="#73000000" @tap="drawer = false" />
-      <StackLayout class="drawer" horizontalAlignment="left" @loaded="slideFromLeft">
-        <GridLayout columns="40, *" padding="16 8 6 8">
+      <GridLayout class="drawer" rows="auto, *" horizontalAlignment="left" @loaded="slideFromLeft">
+        <GridLayout row="0" columns="40, *" padding="16 8 6 8">
           <GridLayout col="0" width="36" height="36" borderRadius="18" backgroundColor="#ffffff"><Image src="~/images/cankaya_logo.png" width="32" height="32" /></GridLayout>
           <Label col="1" :text="t('brand.full')" class="w7" fontSize="16" marginLeft="10" verticalAlignment="center" />
         </GridLayout>
+        <ScrollView row="1"><StackLayout>
         <StackLayout class="dsep" />
         <GridLayout v-for="f in folderList" :key="f.path" columns="32, *, auto" class="fold" :class="{ on: mail.folder === f.path }" @tap="pickFolder(f.path)">
           <Icon col="0" :name="FICON[f.path] || 'inbox'" :size="19" />
@@ -74,7 +75,8 @@
         </GridLayout>
         <StackLayout class="dsep" />
         <GridLayout columns="32, *" class="fold" @tap="openSettings"><Icon col="0" name="settings" :size="19" /><Label col="1" :text="t('settings.title')" class="w5" /></GridLayout>
-      </StackLayout>
+        </StackLayout></ScrollView>
+      </GridLayout>
     </GridLayout>
   </GridLayout>
 </template>
