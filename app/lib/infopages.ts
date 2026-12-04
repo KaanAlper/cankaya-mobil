@@ -17,36 +17,6 @@ const kv = (o: any, labels: [string, string][]) => labels.map(([k, l]) => ({ t: 
 const raw = (o: any) => Object.entries(o || {}).filter(([, v]) => v != null && v !== '' && typeof v !== 'object').map(([k, v]) => ({ t: k.replace(/_/g, ' '), v: String(v) }));
 
 export const PAGES: Record<string, Page> = {
-  'more.healthAppointments': {
-    endpoint: 'health/appointments',
-    build: j => {
-      const free = j.slots.filter((s: any) => s.available).map((s: any) => s.time);
-      return [
-        { h: `${t('date.today')} · ${d(j.today)}`, rows: j.state === 'open' && free.length ? [{ t: t('info.health.freeSlots', { count: free.length }), s: free.join('  ') }] : [], empty: j.closed_note || j.reason || t('info.health.noSlots') },
-        { h: t('info.health.mine'), rows: j.appointments.map((a: any) => ({ t: [a.date && d(a.date), a.time].filter(Boolean).join(' · ') || t('info.health.appointment'), s: a.status || '' })), empty: t('info.health.none') },
-      ];
-    },
-    note: 'info.health.note',
-  },
-  'more.doubleMajor': {
-    endpoint: 'applications/double-major',
-    build: j => [
-      { h: t('info.dm.period'), rows: [
-        { t: `${j.period.year} ${j.period.semester === 1 ? t('term.fall') : j.period.semester === 2 ? t('term.spring') : j.period.semester_label}`, s: `${d(j.period.start)} ${j.period.start.slice(11, 16)} – ${d(j.period.end)} ${j.period.end.slice(11, 16)}`, v: j.state === 'open' ? t('info.dm.open') : t('info.dm.closed') },
-        ...(j.reason ? [{ t: j.reason }] : [])] },
-      { h: t('info.dm.status'), rows: [{ t: t('info.dm.department'), v: j.student.department }, { t: t('info.dm.semesters'), v: String(j.student.semesters) }, { t: t('notes.cgpaShort'), v: fmt(j.student.cgpa) }] },
-      { h: t('info.dm.rules'), rows: [
-        ...(j.rules?.double_min_gpa != null ? [{ t: t('info.dm.dmMinGpa'), v: fmt(j.rules.double_min_gpa) }] : []),
-        ...(j.rules?.min_gpa != null ? [{ t: t('info.dm.minorMinGpa'), v: fmt(j.rules.min_gpa) }] : []),
-        ...(j.rules?.min_semester != null ? [
-          { t: t('info.dm.dmSemesters'), v: t('info.dm.semesterRange', { from: j.rules.min_semester, to: j.rules.double_max_semester ?? j.rules.max_semester }) },
-          { t: t('info.dm.minorSemesters'), v: t('info.dm.semesterRange', { from: j.rules.min_semester, to: j.rules.max_semester }) }] : [])], empty: t('info.dm.noRules') },
-      { h: t('info.dm.mine'), rows: j.application ? raw(j.application) : [], empty: t('info.dm.none') },
-      { h: t('info.dm.dmDepartments', { count: j.options.double.length }), rows: j.options.double.map((o: any) => ({ t: o.name })) },
-      { h: t('info.dm.minorDepartments', { count: j.options.minor.length }), rows: j.options.minor.map((o: any) => ({ t: o.name })) },
-    ],
-    note: 'info.dm.note',
-  },
   'more.officeRecords': {
     endpoint: 'office-records',
     build: j => j.programs.map((p: any) => ({

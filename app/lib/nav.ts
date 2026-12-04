@@ -10,16 +10,19 @@ export function toast(msg: string) {
 let sheetBack: null | (() => void) = null;
 export function openSheet(kind: string, props?: any) { ui.sheet = { kind, props }; sheetBack?.(); sheetBack = onBack(closeSheet); }
 export function closeSheet() { ui.sheet = null; sheetBack?.(); sheetBack = null; }
-// Bir satırın altında açılan küçük liste (ör. sınavın bütün salonları). Main.vue çizer.
+// Bir satırın altında açılan küçük liste (ör. sınavın bütün salonları). components/PopHost.vue çizer;
+// her sayfa kendi PopHost'unu kaydeder, kutu en son kaydolan (en üstteki) sayfada açılır.
 /** Açılır kutu satırı: yalnız metin (liste) ya da dokununca çalışan seçenek. */
 export type PopItem = string | { text: string; icon?: string; danger?: boolean; run: () => void; keep?: boolean; checked?: () => boolean };
-export const pop = reactive({ open: false, right: false, x: 0, top: 0, maxH: 0, above: false, title: '', items: [] as PopItem[] });
-let popRoot: any = null, popBack: null | (() => void) = null;
-export const setPopRoot = (v: any) => { popRoot = v; };
+export const pop = reactive({ open: false, host: 0, right: false, x: 0, top: 0, bottom: 0, maxH: 0, above: false, title: '', items: [] as PopItem[] });
+let popBack: null | (() => void) = null, hostSeq = 0;
+const hosts: { id: number; view: () => any }[] = [];
+export function registerPopHost(view: () => any) { const h = { id: ++hostSeq, view }; hosts.push(h); return { id: h.id, off: () => { const i = hosts.indexOf(h); if (i >= 0) hosts.splice(i, 1); if (pop.host === h.id) closePopover(); } }; }
 export function openPopover(anchor: any, title: string, items: PopItem[]) {
-  if (!popRoot || !anchor) return;
-  const p = anchor.getLocationRelativeTo(popRoot), a = anchor.getActualSize(), r = popRoot.getActualSize();
-  const below = r.height - (p.y + a.height) - 90; // alttaki sekme çubuğu payı
+  const h = hosts[hosts.length - 1]; const root = h?.view(); // PopHost'un kapladığı alan
+  if (!root || !anchor) return;
+  const p = anchor.getLocationRelativeTo(root), a = anchor.getActualSize(), r = root.getActualSize();
+  const below = r.height - (p.y + a.height) - 24;
   pop.above = below < 220 && p.y > below;
   // Kutu içeriği kadar geniştir. Sağ yarıdaki öğede (ör. filtre) sayfanın sağ kenar boşluğuna (16) dayanır,
   // sol yarıda öğenin sol kenarından başlar.
@@ -27,9 +30,9 @@ export function openPopover(anchor: any, title: string, items: PopItem[]) {
   pop.x = Math.max(16, Math.min(p.x, r.width - 176));
   pop.top = pop.above ? 0 : p.y + a.height + 6;
   pop.maxH = pop.above ? p.y - 20 : below;
-  pop.title = title; pop.items = items; pop.open = true;
+  pop.bottom = r.height - p.y + 6; // yukarıda açılırken alt kenar öğenin üstüne hizalanır
+  pop.title = title; pop.items = items; pop.host = h.id; pop.open = true;
   popBack?.(); popBack = onBack(closePopover);
-  (pop as any).anchorY = p.y; // yukarıda açılırken alt kenar bu çizgiye hizalanır
 }
 export function closePopover() { pop.open = false; popBack?.(); popBack = null; }
 /** Başka sekmeden (Program) bir derse gidilir: Notlar açılır, ders genişler ve sayfa o derse kayar. */

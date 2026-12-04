@@ -21,9 +21,9 @@ for f in files:
         used.add(m.group(1))
         if m.group(1) not in keys: bad.append((f, m.group(1)))
     # anahtar olarak geçen diğer dizgeler ('mail.folder.inbox' gibi)
-    for m in re.finditer(r"'([a-z]+(?:\.[A-Za-z0-9]+)+)'", s):
+    for m in re.finditer(r"'([a-z]+(?:\.[A-Za-z0-9_]+)+)'", s):
         if m.group(1) in keys: used.add(m.group(1))
-    for m in re.finditer(r"`(course\.item|accent|date)\.\$\{", s): used.update(k for k in keys if k.startswith(m.group(1) + '.'))
+    for m in re.finditer(r"`(course\.item|accent|date|health\.reason|health\.status|dm\.reason)\.\$\{", s): used.update(k for k in keys if k.startswith(m.group(1) + '.'))
     code = re.sub(r'//.*|/\*[\s\S]*?\*/|<!--[\s\S]*?-->|<style[\s\S]*?</style>', '', s)
     for m in re.finditer(r"""(['"`])([^'"`\n]*[çğıöşüÇĞİÖŞÜ][^'"`\n]*)\1""", code):
         tr_left.append((f.split('/app/')[1], m.group(2)[:70]))

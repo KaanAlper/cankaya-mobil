@@ -68,6 +68,56 @@
             </ScrollView>
           </GridLayout>
         </GridLayout>
+
+        <!-- Bina: derslikleri; derslik: haftalık programı (hocaların programlarından derlenir) -->
+        <GridLayout v-if="bld && !person" rows="*, auto">
+          <StackLayout ref="scrim" row="0" rowSpan="2" backgroundColor="#59000000" @tap="dismiss" />
+          <GridLayout ref="sheetV" row="1" class="sheet" rows="auto, *" @loaded="e => sheetIn(e.object)">
+            <StackLayout row="0" @pan="e => sheetPan(e, sheetV?.nativeView, scrim?.nativeView, closePerson)" @tap="dismiss" padding="12 0 14 0"><StackLayout class="grab" /></StackLayout>
+            <ScrollView row="1">
+              <StackLayout padding="0 16 24 16">
+                <StackLayout v-if="bld.room && bld.title" orientation="horizontal" @tap="bld.room = null" padding="0 0 8 0">
+                  <Icon name="left" :size="16" class="acct" /><Label :text="bld.title" class="acct w5" marginLeft="4" />
+                </StackLayout>
+                <Label :text="bld.room || bld.title" class="h1" fontSize="22" textWrap="true" />
+                <Label :text="t('map.roomsNote', { date: roomsDate })" class="s" textWrap="true" marginBottom="12" />
+                <!-- Derslik listesi -->
+                <template v-if="!bld.room">
+                  <StackLayout v-if="bldRooms.length" class="list">
+                    <GridLayout v-for="(r, i) in bldRooms" :key="r" columns="*, auto, auto" class="row" :class="{ last: i === bldRooms.length - 1 }" @tap="bld.room = r">
+                      <Label col="0" :text="r" class="t" textWrap="true" />
+                      <Label col="1" :text="t('map.classCount', { count: roomsDoc().rooms[r].length })" class="s" marginLeft="8" verticalAlignment="center" />
+                      <Icon col="2" name="right" :size="16" class="faint" marginLeft="4" verticalAlignment="center" />
+                    </GridLayout>
+                  </StackLayout>
+                  <Label v-else :text="t('map.noRooms')" class="card muted" textWrap="true" />
+                </template>
+                <!-- Derslik programı -->
+                <template v-else>
+                  <StackLayout v-for="d in roomDays" :key="d.day">
+                    <Label :text="d.day" class="pday" />
+                    <StackLayout class="list">
+                      <GridLayout v-for="(p, i) in d.items" :key="i" columns="64, *" class="row" :class="{ last: i === d.items.length - 1 }">
+                        <StackLayout col="0"><Label :text="p.start" class="time num" /><Label :text="p.end" class="s num" /></StackLayout>
+                        <StackLayout col="1">
+                          <Label textWrap="true">
+                            <FormattedString>
+                              <Span :text="` ${p.code} `" :backgroundColor="cc(p.code).bg" :color="cc(p.code).ink" fontFamily="Onest-SemiBold" fontSize="13" />
+                              <Span :text="`  ${TYPE[p.type] ? t(TYPE[p.type]) : p.type}`" fontFamily="Onest-Medium" fontSize="14" />
+                              <Span :text="` · ${t('map.section', { n: p.sec })}`" fontSize="13" class="muted" />
+                            </FormattedString>
+                          </Label>
+                          <Label :text="p.who.join(', ')" class="s" textWrap="true" marginTop="3" />
+                        </StackLayout>
+                      </GridLayout>
+                    </StackLayout>
+                  </StackLayout>
+                  <Label v-if="!roomDays.length" :text="t('map.emptyProgram')" class="card muted" />
+                </template>
+              </StackLayout>
+            </ScrollView>
+          </GridLayout>
+        </GridLayout>
       </GridLayout>
     </GridLayout>
   </Page>
@@ -77,14 +127,15 @@
 import { t } from '../../lib/i18n';
 import { ref, computed, onUnmounted } from 'nativescript-vue';
 import { Http } from '@nativescript/core';
-import { LatLng, LatLngBounds, CameraPosition } from '@nativescript-community/ui-maplibre';
+import { LatLng, CameraPosition } from '@nativescript-community/ui-maplibre';
 import Icon from '../../components/Icon.vue';
 import { state } from '../../lib/data';
 import { dark } from '../../lib/theme';
-import { courseColors, GUN } from '../../lib/format';
+import { courseColors, GUN, dLong } from '../../lib/format';
 import { onBack } from '../../lib/nav';
 
 const campus = require('../../data/campus.json');
+import { rooms as roomsDoc, refreshRooms } from '../../lib/rooms';
 const staff: any[] = require('../../data/staff.json');
 const q = ref('');
 const person = ref<any>(null);
@@ -98,7 +149,8 @@ const bcode = (office: string) => { const m = (office || '').trim().toLocaleUppe
 
 const norm = (s: string) => (s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
 // Derslikler öğrencinin programındaki salonlardan (ör. "B-08 Hukuk-Mimarlık Amfi").
-const rooms = computed(() => [...new Set(state.schedule.map(c => c.place).filter(p => p && p !== 'Belirsiz'))]);
+// Derslikler: öğrencinin programındakiler + derlenmiş derslik programlarındaki bütün derslikler.
+const rooms = computed(() => [...new Set([...state.schedule.map(c => c.place).filter(p => p && p !== 'Belirsiz').map(p => p.replace(' (MERKEZ KAMPÜS)', '')), ...Object.keys(roomsDoc().rooms)])]);
 const results = computed(() => {
   const qq = norm(q.value.trim()); if (!qq) return [];
   const out: any[] = [];
@@ -106,7 +158,7 @@ const results = computed(() => {
     const p = f.properties; if (!p.title) continue;
     if (norm(`${p.title} ${p.name}`).includes(qq)) out.push({ key: 'b' + p.title + p.name, kind: t('map.building'), title: p.title, sub: p.code ? p.name : '', b: p });
   }
-  for (const r of rooms.value) if (norm(r).includes(qq)) out.push({ key: 'r' + r, kind: t('map.room'), title: r.replace(' (MERKEZ KAMPÜS)', ''), sub: bcode(r) ? t('map.block', { code: bcode(r) }) : '', room: r });
+  for (const r of rooms.value) if (norm(r).includes(qq)) out.push({ key: 'r' + r, kind: t('map.room'), title: r.replace(' (MERKEZ KAMPÜS)', ''), sub: (() => { const x = roomBuilding(r); return x?.code ? t('map.block', { code: x.code }) : x?.title || ''; })(), room: r });
   for (const s of staff) if (norm(`${s.name} ${s.office}`).includes(qq)) out.push({ key: 's' + s.email + s.name, kind: t('map.instructor'), title: s.name, sub: [s.title, s.office && t('map.officeOf', { office: s.office }), s.sites.map((x: string) => x.toUpperCase()).join(', ')].filter(Boolean).join(' · '), person: s });
   return out.slice(0, 40);
 });
@@ -137,16 +189,72 @@ function style() {
   });
 }
 
+// İlk görünüm kampüsü ekranı kaplayacak kadar yakın; bu aynı zamanda en uzak görünüm.
+// Web Mercator: dünya genişliği 512·2^z dp. "Kaplama" zoom'u iki eksenden büyük olanıdır.
+// Harita merkezi, ekran kampüs dışına taşmayacak iç kutuda tutulur.
+let mapView: any = null;
 function fit() {
+  const nm = map?.native; const size = mapView?.getActualSize(); if (!nm || !size?.width) return;
   const [w, s, e, n] = campus.bounds;
-  map?.setVisibleCoordinateBounds(new LatLngBounds(new LatLng(s, w), new LatLng(n, e)), { top: 90, left: 16, bottom: 16, right: 16 } as any, false);
+  const mx = (lon: number) => (lon + 180) / 360;
+  const my = (lat: number) => { const r = (lat * Math.PI) / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2; };
+  const lat = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
+  const x0 = mx(w), x1 = mx(e), y0 = my(n), y1 = my(s); // y aşağı doğru artar
+  const z = Math.log2(Math.max(size.width / ((x1 - x0) * 512), size.height / ((y1 - y0) * 512)));
+  const vw = size.width / (512 * 2 ** z) / 2, vh = size.height / (512 * 2 ** z) / 2; // ekranın yarı açıklığı
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const ix0 = Math.min(cx, x0 + vw), ix1 = Math.max(cx, x1 - vw), iy0 = Math.min(cy, y0 + vh), iy1 = Math.max(cy, y1 - vh);
+  const G = (globalThis as any).org.maplibre.android;
+  nm.setMinZoomPreference(z);
+  nm.setLatLngBoundsForCameraTarget(G.geometry.LatLngBounds.from(lat(iy0), ix1 * 360 - 180, lat(iy1), ix0 * 360 - 180));
+  nm.moveCamera(G.camera.CameraUpdateFactory.newLatLngZoom(new G.geometry.LatLng(lat(cy), cx * 360 - 180), z));
 }
-function onReady(args: any) { map = args.object.getMap(); map.setStyle(style()); setTimeout(fit, 300); }
+function onReady(args: any) {
+  mapView = args.object; map = args.object.getMap(); map.setStyle(style()); setTimeout(fit, 300);
+  // MapLibre logosu ve bilgi düğmesi kapalı (BSD lisansı zorunlu tutmuyor); OSM atfı kendi yazımızla gösteriliyor (ODbL).
+  const ui = map.native.getUiSettings(); ui.setLogoEnabled(false); ui.setAttributionEnabled(false);
+  // Binaya dokununca: o noktada çizili bina/işaret katmanından binanın adı alınır.
+  const N = (globalThis as any).org.maplibre.android.maps.MapLibreMap.OnMapClickListener;
+  const layers = (Array as any).create((globalThis as any).java.lang.String, 3); layers[0] = 'bld'; layers[1] = 'dot'; layers[2] = 'label';
+  map.native.addOnMapClickListener(new N({ onMapClick(ll: any) {
+    const fs = map.native.queryRenderedFeatures(map.native.getProjection().toScreenLocation(ll), layers);
+    for (let i = 0; i < fs.size(); i++) { const f = fs.get(i); if (f.hasProperty('title')) { openBuilding(String(f.getStringProperty('title'))); return true; } }
+    return false;
+  } }));
+  refreshRooms();
+}
 
 function focusBuilding(title: string, cx: number, cy: number) {
   sel = title; map?.setStyle(style());
   setTimeout(() => map?.setCamera(new CameraPosition(new LatLng(cy, cx), 18), true), 250);
 }
+// Bina penceresi: binanın derslikleri (derslik adının ilk harfi = bina kodu), seçilince dersliğin programı.
+const bld = ref<null | { title: string; code: string; room: string | null }>(null);
+function openBuilding(title: string, room: string | null = null) {
+  const b = campus.buildings.features.find((f: any) => f.properties.title === title)?.properties;
+  if (b) focusBuilding(b.title, b.cx, b.cy);
+  person.value = null; bld.value = { title: b?.title || '', code: b?.code || '', room };
+  backOff?.(); backOff = onBack(() => dismiss());
+}
+// Derslik → bina: yalnız adın açıkça gösterdiği eşlemeler. "B-08", "MA10", "LB05", "HC-4": ilk harf bina kodu;
+// "Hazırlık Okulu 101": Hazırlık Okulu; "Mimarlık …": B Blok (Mimarlık Fakültesi); "Hukuk …": A Blok (Hukuk Fakültesi).
+// Belirsizler ("NA01" — haritada N Blok yok, "Haz. Ek Bina", "Amfi-2") bir binaya bağlanmaz.
+function roomBuilding(room: string): { code?: string; title?: string } | null {
+  const r = room.trim().toLocaleUpperCase('tr');
+  const m = r.match(/^([A-ZÇĞİÖŞÜ])[A-ZÇĞİÖŞÜ]?[\s-]?\d/);
+  if (m && CODES.has(m[1])) return { code: m[1] };
+  if (/^HAZIRLIK OKULU/.test(r)) return { title: 'Hazırlık Okulu' };
+  if (/MİMARLIK/.test(r)) return { code: 'B' };
+  if (/HUKUK/.test(r)) return { code: 'A' };
+  return null;
+}
+const inBuilding = (room: string, b: { code: string; title: string }) => { const x = roomBuilding(room); return !!x && (x.code ? x.code === b.code : x.title === b.title); };
+const bldRooms = computed(() => (bld.value && (bld.value.code || bld.value.title) ? Object.keys(roomsDoc().rooms).filter(r => inBuilding(r, bld.value!)).sort((a, b) => a.localeCompare(b, 'tr', { numeric: true })) : []));
+const roomDays = computed(() => {
+  const items = bld.value?.room ? roomsDoc().rooms[bld.value.room] || [] : [];
+  return DAYS.map((day, di) => ({ day: day(), items: items.filter(p => p.di === di).sort((a, b) => a.h - b.h).map(p => ({ ...p, start: `${String(p.h).padStart(2, '0')}:20`, end: `${String(p.h + p.n).padStart(2, '0')}:10` })) })).filter(d => d.items.length);
+});
+const roomsDate = computed(() => { const g = roomsDoc().generated; return `${dLong(g.slice(0, 10))} ${g.slice(0, 4)}`; });
 function buildingByCode(code: string) { return campus.buildings.features.find((f: any) => f.properties.code === code)?.properties; }
 
 let backOff: any = null;
@@ -154,8 +262,8 @@ const tf = ref<any>(null);
 async function pick(r: any) {
   tf.value?.nativeView?.dismissSoftInput();
   q.value = '';
-  if (r.b) return focusBuilding(r.b.title, r.b.cx, r.b.cy);
-  if (r.room) { const b = buildingByCode(bcode(r.room)); if (b) focusBuilding(b.title, b.cx, b.cy); return; }
+  if (r.b) return openBuilding(r.b.title);
+  if (r.room) { const x = roomBuilding(r.room); const b = x?.code ? buildingByCode(x.code) : x?.title ? campus.buildings.features.find((f: any) => f.properties.title === x.title)?.properties : null; return openBuilding(b?.title || '', roomsDoc().rooms[r.room] ? r.room : null); }
   if (r.person) {
     const b = buildingByCode(bcode(r.person.office)); if (b) focusBuilding(b.title, b.cx, b.cy);
     person.value = r.person; backOff?.(); backOff = onBack(() => dismiss());
@@ -167,7 +275,7 @@ onUnmounted(() => backOff?.());
 
 import { sheetIn, sheetOut, sheetPan } from '../../lib/sheet';
 const sheetV = ref<any>(null), scrim = ref<any>(null);
-const closePerson = () => { person.value = null; backOff?.(); backOff = null; };
+const closePerson = () => { person.value = null; bld.value = null; backOff?.(); backOff = null; };
 const dismiss = () => sheetOut(sheetV.value?.nativeView, scrim.value?.nativeView, closePerson);
 
 // Haftalık program: okulun sitesindeki tablo (table-ders) canlı okunur, günlere göre gruplanır.
