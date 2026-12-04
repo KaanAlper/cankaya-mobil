@@ -1,6 +1,6 @@
 <template>
   <!-- Takvim düzeninde sınav: solda tarih ve gün, sağda ders, tür ve saat, salon. -->
-  <GridLayout columns="58, *" class="row" :class="{ last }" @tap="openCourse(e.course_code)">
+  <GridLayout columns="58, *" class="row" :class="{ last }">
     <StackLayout col="0">
       <Label :text="dShort(e.date)" class="time num" />
       <Label :text="GUNK[pd(e.date).getDay()]" class="s" />
@@ -32,7 +32,7 @@ import { t } from '../lib/i18n';
 import { courseName, Exam } from '../lib/data';
 import { GUNK, pd, dShort, rel, dayDiff, examType, place, courseColors } from '../lib/format';
 import { dark } from '../lib/theme';
-import { openCourse, openPopover } from '../lib/nav';
+import { openPopover } from '../lib/nav';
 import Icon from './Icon.vue';
 const props = defineProps<{ e: Exam; last?: boolean }>();
 const c = computed(() => courseColors(props.e.course_code, dark.value));
