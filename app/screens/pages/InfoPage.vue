@@ -17,6 +17,7 @@
                   </GridLayout>
                 </StackLayout>
                 <Label v-else :text="sec.empty || t('common.noRecords')" class="card muted" textWrap="true" />
+                <Label v-if="sec.note" :text="sec.note" class="s" textWrap="true" marginTop="6" />
               </StackLayout>
               <!-- Kişisel bilgiler: adres ekleme ve fotoğraf -->
               <StackLayout v-if="title === 'more.personalInfo'" class="list soft" marginTop="16">
