@@ -83,7 +83,8 @@
 import { t } from '../lib/i18n';
 import { ref, reactive, computed, onMounted, $navigateTo } from 'nativescript-vue';
 import Icon from '../components/Icon.vue';
-import { mail, loadFolder, loadMore, FOLDER_NAMES, hasMailCreds, saveMailCreds } from '../lib/mail';
+import { mail, loadFolder, loadMore, FOLDER_NAMES, hasMailCreds } from '../lib/mail';
+import { setCreds } from '../lib/creds';
 import { state } from '../lib/data';
 import { AY, dm } from '../lib/format';
 import { onBack } from '../lib/nav';
@@ -121,7 +122,7 @@ const groups = computed(() => {
 
 async function connect() {
   if (!pass.value) return;
-  saveMailCreds(state.summary.profile.ogrenci_no, pass.value); pass.value = ''; hasCreds.value = true; await loadFolder('INBOX');
+  setCreds({ user: state.summary.profile.ogrenci_no, pass: pass.value }); pass.value = ''; hasCreds.value = true; await loadFolder('INBOX');
 }
 let backOff: any = null;
 function slideFromLeft(e: any) { const v = e.object; v.translateX = -340; v.animate({ translate: { x: 0, y: 0 }, duration: 240, curve: 'easeOut' }); backOff = onBack(() => (drawer.value = false)); }

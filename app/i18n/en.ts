@@ -25,9 +25,10 @@ export const en: Dict = {
     pageUnreadable: "Could not read the sign-in page",
   },
   bio: {
+    invalidated: "Biometric sign-in was reset because a new fingerprint or face was added. Sign in once with your password.",
+    saveSubtitle: "Turn on biometric sign-in",
     enable: "Turn on",
     offer: "Would you like to open the app with your fingerprint or face from now on?",
-    prompt: "Verify your fingerprint or face to continue",
     title: "Biometric sign-in",
     unlock: "Unlock",
   },

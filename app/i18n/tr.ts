@@ -25,9 +25,10 @@ export const tr = {
     pageUnreadable: "Giriş sayfası okunamadı",
   },
   bio: {
+    invalidated: "Telefona yeni parmak izi ya da yüz eklendiği için biyometrik giriş sıfırlandı. Bir kez şifrenle gir.",
+    saveSubtitle: "Biyometrik girişi aç",
     enable: "Aç",
     offer: "Bundan sonra uygulamayı parmak izi ya da yüzünle açmak ister misin?",
-    prompt: "Devam etmek için parmak izini ya da yüzünü doğrula",
     title: "Biyometrik giriş",
     unlock: "Kilidi aç",
   },

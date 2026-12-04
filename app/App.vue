@@ -5,12 +5,19 @@
 </template>
 
 <script setup lang="ts">
+import { ApplicationSettings } from '@nativescript/core';
 import Login from './screens/Login.vue';
 import { signOut } from './lib/auth';
-import { clearMailCreds } from './lib/mail';
+import { vaultClear } from './lib/vault';
 import { settings } from './lib/settings';
 
-// Açılışta her zaman giriş ekranı. Biyometrik açıksa oturum saklı kalır ve giriş ekranı
-// parmak izi/yüz penceresini kendisi açar; kapalıysa önceki oturum ve posta şifresi silinir.
-if (!settings.biometric) { signOut(); clearMailCreds(); }
+// Açılışta her zaman giriş ekranı; oturum ve şifre bellekte başlamaz.
+// Biyometrik açıksa giriş ekranı kasayı (lib/vault.ts) parmak izi/yüz ile açar; kapalıysa kasa da silinir.
+signOut();
+if (!settings.biometric) vaultClear();
+// 1.1 ve öncesi şifreyi Hawk deposunda (secure-storage) tutuyordu: bir kez silinir.
+if (!ApplicationSettings.getBoolean('hawkCleared', false)) {
+  try { new (require('@nativescript/secure-storage').SecureStorage)().removeAllSync(); } catch {}
+  ApplicationSettings.setBoolean('hawkCleared', true);
+}
 </script>

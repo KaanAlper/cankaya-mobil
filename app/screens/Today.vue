@@ -157,7 +157,8 @@ import Login from './Login.vue';
 import { Dialogs } from '@nativescript/core';
 import { signOut } from '../lib/auth';
 import { clearCache, refreshAll } from '../lib/data';
-import { clearMailCreds } from '../lib/mail';
+import { clearCreds } from '../lib/creds';
+import { vaultClear } from '../lib/vault';
 import Calendar from './pages/Calendar.vue';
 import Announcements from './pages/Announcements.vue';
 const go = (c: any, props?: any) => $navigateTo(c, { props });
@@ -171,7 +172,7 @@ function menuSettings() { closeMenu(); $navigateTo(Settings); }
 async function menuLogout() {
   closeMenu();
   if (await Dialogs.confirm({ title: t('account.signOut'), message: t('account.signOutQuestion'), okButtonText: t('account.signOut'), cancelButtonText: t('common.cancel') })) {
-    signOut(); clearCache(); clearMailCreds(); $navigateTo(Login, { clearHistory: true, animated: false });
+    signOut(); clearCache(); clearCreds(); vaultClear(); $navigateTo(Login, { clearHistory: true, animated: false });
   }
 }
 function popIn(e: any) { const v = e.object; v.opacity = 0; v.scaleX = 0.92; v.scaleY = 0.92; v.originX = 1; v.originY = 0; v.animate({ opacity: 1, scale: { x: 1, y: 1 }, duration: 140, curve: 'easeOut' }); }

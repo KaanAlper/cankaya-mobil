@@ -1,9 +1,8 @@
 // Posta: işçiye komut gönderip yanıtı bekleyen ince istemci + ekranların paylaştığı durum.
 import { t } from './i18n';
 import { reactive } from 'nativescript-vue';
-import { SecureStorage } from '@nativescript/secure-storage';
+import { getCreds } from './creds';
 
-const secure = new SecureStorage();
 let worker: Worker | null = null; let seq = 0;
 const waiting = new Map<number, { res: (v: any) => void; rej: (e: any) => void }>();
 function w() {
@@ -19,9 +18,7 @@ export function call<T = any>(cmd: string, args?: any): Promise<T> {
 /** Posta kullanıcı adı: öğrenci numarasının başındaki "20" yerine "c" (BİM rehberi). */
 export const mailUser = (studentNo: string) => 'c' + studentNo.replace(/^20/, '');
 /** Posta şifresi şifreli depoda (Hawk); yalnız IMAP/SMTP için. */
-export function saveMailCreds(studentNo: string, pass: string) { secure.setSync({ key: 'loginUser', value: studentNo }); secure.setSync({ key: 'mailUser', value: mailUser(studentNo) }); secure.setSync({ key: 'mailPass', value: pass }); }
-export function clearMailCreds() { for (const key of ['loginUser', 'mailUser', 'mailPass']) secure.removeSync({ key }); }
-export const hasMailCreds = () => !!secure.getSync({ key: 'mailPass' });
+export const hasMailCreds = () => !!getCreds();
 
 /** Klasör → i18n anahtarı. */
 export const FOLDER_NAMES: Record<string, string> = { INBOX: 'mail.folder.inbox', Starred: 'mail.folder.starred', Sent: 'mail.folder.sent', Drafts: 'mail.folder.drafts', Archive: 'mail.folder.archive', Trash: 'mail.folder.trash' };
@@ -30,9 +27,9 @@ export const mail = reactive({ ready: false, error: '', total: 0, more: false, f
 let logged = false;
 async function ensureLogin() {
   if (logged) return;
-  const user = secure.getSync({ key: 'mailUser' }), pass = secure.getSync({ key: 'mailPass' });
-  if (!pass) throw new Error(t('mail.passwordNeeded'));
-  await call('login', { user, pass }); logged = true;
+  const c = getCreds();
+  if (!c) throw new Error(t('mail.passwordNeeded'));
+  await call('login', { user: mailUser(c.user), pass: c.pass }); logged = true;
 }
 export async function loadFolder(folder = mail.folder) {
   mail.folder = folder; mail.loading = true; mail.error = '';

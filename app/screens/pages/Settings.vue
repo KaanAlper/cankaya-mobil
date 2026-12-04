@@ -43,9 +43,16 @@ import PageHead from '../../components/PageHead.vue';
 import Seg from '../../components/Seg.vue';
 import { settings, setSetting, ACCENTS } from '../../lib/settings';
 import { ref } from 'nativescript-vue';
-import { biometricAvailable, verifyBiometric } from '../../lib/biometric';
-const bioOk = ref(false); biometricAvailable().then(v => (bioOk.value = v));
-// Açarken bir kez doğrulanır (yanlışlıkla açılıp kilitlenmesin).
-async function toggleBio(e: any) { if (e.value === settings.biometric) return; if (e.value && !(await verifyBiometric())) { e.object.checked = false; return; } setSetting('biometric', e.value); }
+import { biometricAvailable, vaultSave, vaultClear } from '../../lib/vault';
+import { getCreds } from '../../lib/creds';
+const bioOk = ref(biometricAvailable());
+// Açarken giriş bilgisi parmak izi/yüz doğrulamasıyla kasaya şifrelenir; kapatınca kasa ve anahtar silinir.
+async function toggleBio(e: any) {
+  if (e.value === settings.biometric) return;
+  if (!e.value) { vaultClear(); setSetting('biometric', false); return; }
+  const c = getCreds();
+  try { if (!c) throw 0; await vaultSave(c); setSetting('biometric', true); }
+  catch { e.object.checked = false; }
+}
 const NOTIFS = [['notifExam', 'settings.notif.exam', 'settings.notif.examDesc'], ['notifClass', 'settings.notif.class', 'settings.notif.classDesc'], ['notifMail', 'settings.notif.mail', 'settings.notif.mailDesc']];
 </script>

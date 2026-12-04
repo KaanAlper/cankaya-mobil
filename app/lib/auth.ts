@@ -4,7 +4,7 @@
 // Mobil client gelince yalnız CLIENT_ID ve REDIRECT değişir.
 import { t, i18n } from './i18n';
 import { ApplicationSettings, Http } from '@nativescript/core';
-import { SecureStorage } from '@nativescript/secure-storage';
+import { getCreds } from './creds';
 
 declare const java: any;
 declare const android: any;
@@ -60,9 +60,7 @@ async function tokenRequest(body: Record<string, string>): Promise<Tokens> {
   if (r.statusCode !== 200) throw new Error(`Token ${r.statusCode}`);
   const j: any = r.content!.toJSON();
   const t = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in - 30) * 1000 };
-  tokens = t;
-  // Not: geçici olarak ApplicationSettings; yayın öncesi Android Keystore'a taşınacak.
-  ApplicationSettings.setString('rt', t.refresh);
+  tokens = t; // yalnız bellekte; diske yazılmaz
   return t;
 }
 
@@ -116,21 +114,10 @@ export async function passwordLogin(username: string, password: string) {
   throw new Error(msg ? msg.trim() : t('auth.failed'));
 }
 
-export function hasSession() { return !!ApplicationSettings.getString('rt'); }
-
 // Okulun Keycloak'u oturumu 30 dk işlemsizlikte bitirir (refresh_expires_in 1800), refresh token da ölür.
-// Şifre posta için zaten şifreli depoda (giriş sırasında kaydedilir; biyometrik kapalıysa açılışta silinir):
-// oturum bittiyse onunla arka planda yeniden giriş yapılır.
-const secure = new SecureStorage();
-function storedLogin(): { user: string; pass: string } | null {
-  const pass = secure.getSync({ key: 'mailPass' });
-  // Eski kurulumlarda yalnız posta kullanıcısı var: c2426041 → 202426041 (mailUser'ın tersi).
-  const user = secure.getSync({ key: 'loginUser' }) || (secure.getSync({ key: 'mailUser' }) || '').replace(/^c/, '20');
-  return pass && user ? { user, pass } : null;
-}
-export const canRelogin = () => !!storedLogin();
+// Oturum bittiyse bellekteki giriş bilgisiyle (lib/creds.ts) arka planda yeniden giriş yapılır.
 async function relogin(): Promise<string> {
-  const c = storedLogin(); if (!c) throw new Error(t('auth.noSession'));
+  const c = getCreds(); if (!c) throw new Error(t('auth.noSession'));
   await passwordLogin(c.user, c.pass);
   return tokens!.access;
 }
@@ -141,11 +128,11 @@ export async function accessToken(): Promise<string> {
   if (tokens && Date.now() < tokens.exp) return tokens.access;
   if (renewing) return renewing;
   renewing = (async () => {
-    const rt = tokens?.refresh || ApplicationSettings.getString('rt');
+    const rt = tokens?.refresh;
     if (rt) try { return (await tokenRequest({ grant_type: 'refresh_token', client_id: CLIENT_ID, refresh_token: rt })).access; } catch { signOut(); }
     return relogin();
   })();
   try { return await renewing; } finally { renewing = null; }
 }
 
-export function signOut() { tokens = null; ApplicationSettings.remove('rt'); }
+export function signOut() { tokens = null; ApplicationSettings.remove('rt'); /* eski sürümlerin diske yazdığı token */ }

@@ -3,6 +3,8 @@ dependencies {
   // Posta: IMAP/SMTP (student.cankaya.edu.tr 993/465, TLS)
   implementation 'com.sun.mail:android-mail:1.6.7'
   implementation 'com.sun.mail:android-activation:1.6.7'
+  // Biyometrik + Keystore kasası (lib/vault.ts)
+  implementation 'androidx.biometric:biometric:1.1.0'
 }
 
 android {
@@ -15,8 +17,8 @@ android {
     targetSdkVersion 37
 
     // Version Information
-    versionCode 2
-    versionName "1.1.0"
+    versionCode 3
+    versionName "1.2.0"
     
     generatedDensities = []
   }

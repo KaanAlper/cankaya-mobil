@@ -39,13 +39,13 @@
 <script setup lang="ts">
 import { t, i18n, setLang } from '../lib/i18n';
 import { ref, $navigateTo } from 'nativescript-vue';
-import { passwordLogin, accessToken, canRelogin } from '../lib/auth';
-import { saveMailCreds } from '../lib/mail';
+import { passwordLogin, accessToken } from '../lib/auth';
+import { setCreds } from '../lib/creds';
+import { biometricAvailable, hasVault, vaultOpen, vaultSave, VaultError } from '../lib/vault';
 import { refreshAll, loadCache } from '../lib/data';
 import Main from './Main.vue';
 import { Dialogs } from '@nativescript/core';
 import { settings, setSetting } from '../lib/settings';
-import { biometricAvailable, verifyBiometric } from '../lib/biometric';
 
 const username = ref('');
 const password = ref('');
@@ -55,20 +55,27 @@ const pass = ref<any>(null);
 
 function focusPass() { pass.value?.nativeView?.focus(); }
 
-// Biyometrik açıksa ve oturum saklıysa: sistem penceresi açılır; iptal/geri → bu form kalır.
+// Biyometrik açıksa ve kasa doluysa: sistem penceresi kasayı açar; iptal/geri → bu form kalır.
 const bioReady = ref(false);
 let bioTried = false;
 function tryBiometric() {
-  // Oturum bitmiş olsa da saklı şifre varsa biyometrikle girilebilir (auth.accessToken yeniden giriş yapar).
-  bioReady.value = settings.biometric && canRelogin() && loadCache();
+  bioReady.value = settings.biometric && hasVault() && loadCache();
   if (!bioReady.value || bioTried) return;
   bioTried = true;
   setTimeout(bioUnlock, 400); // ekran tam yüklenmeden çağrılırsa pencere sessizce açılmıyor
 }
 async function bioUnlock() {
-  if (!(await verifyBiometric())) return;
-  busy.value = true; error.value = '';
-  try { await accessToken(); } // gerekiyorsa saklı şifreyle yeniden giriş
+  error.value = '';
+  let login;
+  try { login = await vaultOpen(); }
+  catch (e: any) {
+    if (e instanceof VaultError && e.kind === 'invalidated') { bioReady.value = false; error.value = t('bio.invalidated'); }
+    else if (!(e instanceof VaultError && e.kind === 'cancel')) error.value = t('auth.failed');
+    return;
+  }
+  setCreds(login);
+  busy.value = true;
+  try { await accessToken(); } // kasadaki bilgiyle giriş
   catch (e: any) { busy.value = false; error.value = e?.message || t('auth.failed'); return; } // ör. şifre değişmiş: formla girilir
   busy.value = false;
   refreshAll().catch(() => {});
@@ -81,16 +88,22 @@ async function go() {
   if (!username.value.trim() || !password.value) { error.value = t('login.empty'); return; }
   busy.value = true;
   try {
-    await passwordLogin(username.value.trim(), password.value);
-    // Posta (IMAP/SMTP) şifreyle çalışır: şifre yalnız bunun için şifreli depoda tutulur.
-    saveMailCreds(username.value.trim(), password.value);
+    const login = { user: username.value.trim(), pass: password.value };
+    await passwordLogin(login.user, login.pass);
+    // Posta (IMAP/SMTP) ve 30 dk'da biten oturumun yenilenmesi için: yalnız bellekte.
+    setCreds(login);
     password.value = '';
     await refreshAll().catch(() => {});
     // İlk girişten sonra bir kez sorulur; cevap Ayarlar > Güvenlik'ten değiştirilebilir.
-    if (!settings.biometricAsked && (await biometricAvailable())) {
-      const ok = await Dialogs.confirm({ title: t('bio.title'), message: t('bio.offer'), okButtonText: t('bio.enable'), cancelButtonText: t('common.notNow') });
+    // Biyometrik zaten açıksa (kasa silinmiş ya da şifre değişmiş) kasa yeniden doldurulur.
+    let save = settings.biometric;
+    if (!save && !settings.biometricAsked && biometricAvailable()) {
+      save = await Dialogs.confirm({ title: t('bio.title'), message: t('bio.offer'), okButtonText: t('bio.enable'), cancelButtonText: t('common.notNow') });
       setSetting('biometricAsked', true);
-      if (ok && (await verifyBiometric())) setSetting('biometric', true);
+    }
+    if (save) {
+      try { await vaultSave(login); setSetting('biometric', true); }
+      catch { setSetting('biometric', false); }
     }
     $navigateTo(Main, { clearHistory: true, animated: false });
   } catch (e: any) {
