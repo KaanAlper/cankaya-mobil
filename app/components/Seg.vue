@@ -2,7 +2,10 @@
   <!-- Segment: seçili kutu yeni seçeneğe kayar (200 ms). -->
   <GridLayout class="seg" :columns="options.map(() => '*').join(',')" @layoutChanged="place(false)">
     <StackLayout ref="thumb" class="thumb" col="0" />
-    <Label v-for="(o, i) in options" :key="o[0]" :col="i" :text="t(o[1])" class="segl" :class="{ on: modelValue === o[0] }" @tap="pick(o[0])" accessibilityRole="tab" />
+    <!-- Dokunma alanı hücrenin tamamı (yalnız yazı değil). -->
+    <GridLayout v-for="(o, i) in options" :key="o[0]" :col="i" @tap="pick(o[0])" accessibilityRole="tab" :accessibilityLabel="t(o[1])">
+      <Label :text="t(o[1])" class="segl" :class="{ on: modelValue === o[0] }" />
+    </GridLayout>
   </GridLayout>
 </template>
 
