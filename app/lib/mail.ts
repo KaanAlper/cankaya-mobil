@@ -19,8 +19,8 @@ export function call<T = any>(cmd: string, args?: any): Promise<T> {
 /** Posta kullanıcı adı: öğrenci numarasının başındaki "20" yerine "c" (BİM rehberi). */
 export const mailUser = (studentNo: string) => 'c' + studentNo.replace(/^20/, '');
 /** Posta şifresi şifreli depoda (Hawk); yalnız IMAP/SMTP için. */
-export function saveMailCreds(studentNo: string, pass: string) { secure.setSync({ key: 'mailUser', value: mailUser(studentNo) }); secure.setSync({ key: 'mailPass', value: pass }); }
-export function clearMailCreds() { secure.removeSync({ key: 'mailUser' }); secure.removeSync({ key: 'mailPass' }); }
+export function saveMailCreds(studentNo: string, pass: string) { secure.setSync({ key: 'loginUser', value: studentNo }); secure.setSync({ key: 'mailUser', value: mailUser(studentNo) }); secure.setSync({ key: 'mailPass', value: pass }); }
+export function clearMailCreds() { for (const key of ['loginUser', 'mailUser', 'mailPass']) secure.removeSync({ key }); }
 export const hasMailCreds = () => !!secure.getSync({ key: 'mailPass' });
 
 /** Klasör → i18n anahtarı. */

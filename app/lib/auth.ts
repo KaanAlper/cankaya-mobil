@@ -4,6 +4,7 @@
 // Mobil client gelince yalnız CLIENT_ID ve REDIRECT değişir.
 import { t, i18n } from './i18n';
 import { ApplicationSettings, Http } from '@nativescript/core';
+import { SecureStorage } from '@nativescript/secure-storage';
 
 declare const java: any;
 declare const android: any;
@@ -117,13 +118,34 @@ export async function passwordLogin(username: string, password: string) {
 
 export function hasSession() { return !!ApplicationSettings.getString('rt'); }
 
-/** Geçerli erişim token'ı; süresi dolduysa yeniler. Yenilenemezse oturum kapanır. */
+// Okulun Keycloak'u oturumu 30 dk işlemsizlikte bitirir (refresh_expires_in 1800), refresh token da ölür.
+// Şifre posta için zaten şifreli depoda (giriş sırasında kaydedilir; biyometrik kapalıysa açılışta silinir):
+// oturum bittiyse onunla arka planda yeniden giriş yapılır.
+const secure = new SecureStorage();
+function storedLogin(): { user: string; pass: string } | null {
+  const pass = secure.getSync({ key: 'mailPass' });
+  // Eski kurulumlarda yalnız posta kullanıcısı var: c2426041 → 202426041 (mailUser'ın tersi).
+  const user = secure.getSync({ key: 'loginUser' }) || (secure.getSync({ key: 'mailUser' }) || '').replace(/^c/, '20');
+  return pass && user ? { user, pass } : null;
+}
+export const canRelogin = () => !!storedLogin();
+async function relogin(): Promise<string> {
+  const c = storedLogin(); if (!c) throw new Error(t('auth.noSession'));
+  await passwordLogin(c.user, c.pass);
+  return tokens!.access;
+}
+
+/** Geçerli erişim token'ı; süresi dolduysa yeniler, oturum bittiyse saklı şifreyle yeniden girer. */
+let renewing: Promise<string> | null = null;
 export async function accessToken(): Promise<string> {
   if (tokens && Date.now() < tokens.exp) return tokens.access;
-  const rt = tokens?.refresh || ApplicationSettings.getString('rt');
-  if (!rt) throw new Error(t('auth.noSession'));
-  try { return (await tokenRequest({ grant_type: 'refresh_token', client_id: CLIENT_ID, refresh_token: rt })).access; }
-  catch (e) { signOut(); throw e; }
+  if (renewing) return renewing;
+  renewing = (async () => {
+    const rt = tokens?.refresh || ApplicationSettings.getString('rt');
+    if (rt) try { return (await tokenRequest({ grant_type: 'refresh_token', client_id: CLIENT_ID, refresh_token: rt })).access; } catch { signOut(); }
+    return relogin();
+  })();
+  try { return await renewing; } finally { renewing = null; }
 }
 
 export function signOut() { tokens = null; ApplicationSettings.remove('rt'); }

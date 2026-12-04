@@ -39,7 +39,7 @@
 <script setup lang="ts">
 import { t, i18n, setLang } from '../lib/i18n';
 import { ref, $navigateTo } from 'nativescript-vue';
-import { passwordLogin, hasSession } from '../lib/auth';
+import { passwordLogin, accessToken, canRelogin } from '../lib/auth';
 import { saveMailCreds } from '../lib/mail';
 import { refreshAll, loadCache } from '../lib/data';
 import Main from './Main.vue';
@@ -59,13 +59,20 @@ function focusPass() { pass.value?.nativeView?.focus(); }
 const bioReady = ref(false);
 let bioTried = false;
 function tryBiometric() {
-  bioReady.value = settings.biometric && hasSession() && loadCache();
+  // Oturum bitmiş olsa da saklı şifre varsa biyometrikle girilebilir (auth.accessToken yeniden giriş yapar).
+  bioReady.value = settings.biometric && canRelogin() && loadCache();
   if (!bioReady.value || bioTried) return;
   bioTried = true;
   setTimeout(bioUnlock, 400); // ekran tam yüklenmeden çağrılırsa pencere sessizce açılmıyor
 }
 async function bioUnlock() {
-  if (await verifyBiometric()) { refreshAll().catch(() => {}); $navigateTo(Main, { clearHistory: true, animated: false }); }
+  if (!(await verifyBiometric())) return;
+  busy.value = true; error.value = '';
+  try { await accessToken(); } // gerekiyorsa saklı şifreyle yeniden giriş
+  catch (e: any) { busy.value = false; error.value = e?.message || t('auth.failed'); return; } // ör. şifre değişmiş: formla girilir
+  busy.value = false;
+  refreshAll().catch(() => {});
+  $navigateTo(Main, { clearHistory: true, animated: false });
 }
 
 async function go() {
