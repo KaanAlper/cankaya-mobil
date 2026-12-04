@@ -1,6 +1,6 @@
 <template>
   <!-- Bu dönemki ders: dokununca listenin içinde açılır (cankovan'daki gibi). Ağırlıklar sistemde yok: toplam puan ve yüzde gösterilmez. -->
-  <StackLayout class="cr" :class="{ last }">
+  <StackLayout ref="root" class="cr" :class="{ last }">
     <GridLayout columns="auto, *, auto, 28" @tap="toggle" paddingTop="12" paddingBottom="12">
       <Label col="0" :text="` ${c.course_code} · ${c.section} `" class="chip" :style="{ backgroundColor: cc.bg, color: cc.ink }" verticalAlignment="top" marginTop="2" />
       <Label col="1" :text="loc(c, 'ad')" class="t" textWrap="true" marginLeft="10" />
@@ -29,7 +29,7 @@
 
 <script setup lang="ts">
 import { t, loc } from '../lib/i18n';
-import { computed } from 'nativescript-vue';
+import { computed, ref, watch } from 'nativescript-vue';
 import Icon from './Icon.vue';
 import { state } from '../lib/data';
 import { fmt0, courseColors } from '../lib/format';
@@ -38,6 +38,19 @@ import { ui, openSheet } from '../lib/nav';
 const props = defineProps<{ c: any; last?: boolean }>();
 const cc = computed(() => courseColors(props.c.course_code, dark.value));
 const open = computed(() => ui.openCourse === props.c.course_code);
+// Program'dan gelinince (ui.scrollCourse) bu satır ekranın üstüne yakın gelecek şekilde kaydırılır.
+const root = ref<any>(null);
+watch(() => ui.scrollCourse, code => {
+  if (code !== props.c.course_code) return;
+  setTimeout(() => {
+    ui.scrollCourse = '';
+    const v = root.value?.nativeView; let sv = v?.parent;
+    while (sv && sv.constructor?.name !== 'ScrollView' && !sv.scrollToVerticalOffset) sv = sv.parent;
+    if (!v || !sv) return;
+    const y = v.getLocationRelativeTo(sv.content).y;
+    sv.scrollToVerticalOffset(Math.max(0, Math.min(y - 12, sv.scrollableHeight)), true);
+  }, 250); // sekme görünür olup satır açıldıktan sonra ölçülür
+});
 const toggle = () => (ui.openCourse = open.value ? '' : props.c.course_code);
 // Web'deki sütunlar: Vize 1, Vize 2, Laboratuvar, Ödev, Ekstra, Final (API: md1, md2, lab, hw, ekstra, final).
 const KEYS = ['md1', 'md2', 'lab', 'hw', 'ekstra', 'final'];

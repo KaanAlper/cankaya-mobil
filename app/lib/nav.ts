@@ -1,7 +1,7 @@
 // Sekmeler arası gezinme: Program'da bir derse dokununca Notlar'da o ders açılır.
 import { t } from './i18n';
 import { reactive } from 'nativescript-vue';
-export const ui = reactive({ tab: 'today', progSeg: 'ders', notesSeg: 'donem', openCourse: '' as string, sheet: null as null | { kind: string; props?: any }, toast: '' });
+export const ui = reactive({ tab: 'today', progSeg: 'ders', notesSeg: 'donem', openCourse: '' as string, scrollCourse: '' as string, sheet: null as null | { kind: string; props?: any }, toast: '' });
 let toastTimer: any;
 export function toast(msg: string) { ui.toast = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => (ui.toast = ''), 2600); }
 let sheetBack: null | (() => void) = null;
@@ -24,7 +24,8 @@ export function openPopover(anchor: any, title: string, items: string[]) {
   (pop as any).anchorY = p.y; // yukarıda açılırken alt kenar bu çizgiye hizalanır
 }
 export function closePopover() { pop.open = false; popBack?.(); popBack = null; }
-export function openCourse(code: string) { ui.notesSeg = 'donem'; ui.openCourse = code; ui.tab = 'notes'; }
+/** Başka sekmeden (Program) bir derse gidilir: Notlar açılır, ders genişler ve sayfa o derse kayar. */
+export function openCourse(code: string) { ui.notesSeg = 'donem'; ui.openCourse = code; ui.tab = 'notes'; ui.scrollCourse = code; }
 
 // Geri tuşu: önce açık pencere/sayfa/ders kapanır, sonra Bugün'e dönülür; Bugün'de çıkış sorulur.
 import { Application, isAndroid, Dialogs, Frame } from '@nativescript/core';
