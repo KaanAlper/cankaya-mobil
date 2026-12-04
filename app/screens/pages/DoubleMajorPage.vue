@@ -35,6 +35,7 @@
                     <GridLayout columns="*, auto" class="row" :class="{ last: !info.application.file }"><Label col="0" :text="t('dm.date')" class="s" /><Label col="1" :text="fdt(info.application.applied_at)" class="t num" /></GridLayout>
                     <GridLayout v-if="info.application.file" columns="*, auto" class="row last"><Label col="0" :text="t('dm.file')" class="s" /><Label col="1" :text="`${info.application.file.name} · ${size(info.application.file.size)}`" class="t" textWrap="true" maxWidth="220" textAlignment="right" /></GridLayout>
                   </StackLayout>
+                  <GridLayout v-if="info.application.file" class="out" marginTop="12" :opacity="downloading ? 0.6 : 1" @tap="download"><Label :text="downloading ? t('dm.downloading') : t('dm.download')" class="outt" /></GridLayout>
                 </template>
 
                 <!-- Form -->
@@ -94,11 +95,11 @@ import { Dialogs, Utils } from '@nativescript/core';
 import PageHead from '../../components/PageHead.vue';
 import Icon from '../../components/Icon.vue';
 import PopHost from '../../components/PopHost.vue';
-import { api, post } from '../../lib/data';
+import { api, post, apiBytes } from '../../lib/data';
 import { t } from '../../lib/i18n';
 import { fmt, dLong } from '../../lib/format';
-import { openPopover } from '../../lib/nav';
-import { pickDocument, readBase64, Picked } from '../../lib/filepick';
+import { openPopover, toast } from '../../lib/nav';
+import { pickDocument, readBase64, saveDocument, Picked } from '../../lib/filepick';
 
 const INFO_URL = 'https://oim.cankaya.edu.tr/box/cift-anadal-ve-yandal/';
 const MAX = 4 * 1024 * 1024;
@@ -106,7 +107,7 @@ const TYPES = [{ value: 'Çift Anadal', key: 'double', label: 'dm.type.double' }
 const REASONS = ['closed', 'no_record', 'not_undergraduate', 'inactive', 'semester', 'gpa', 'failed_course', 'no_address', 'already_applied', 'double_semester', 'double_gpa', 'file_required', 'invalid_department', 'duplicate_preference', 'file_type', 'file_too_large', 'file_unsafe', 'file_encoding', 'file_empty', 'body_too_large'];
 const reason = (r: any) => (typeof r === 'string' && REASONS.includes(r) ? t(`dm.reason.${r}`) : null);
 
-const info = ref<any>(null), busy = ref(false), saving = ref(false), file = ref<Picked | null>(null), sv = ref<any>(null);
+const info = ref<any>(null), busy = ref(false), saving = ref(false), file = ref<Picked | null>(null), sv = ref<any>(null), downloading = ref(false);
 const form = reactive({ prefs: [{ type: '', dept: null as number | null }, { type: '', dept: null as number | null }, { type: '', dept: null as number | null }], sameTime: null as boolean | null });
 const errs = reactive<Record<string, string>>({});
 const readOnly = computed(() => info.value?.can_submit !== true);
@@ -122,6 +123,14 @@ const kv = computed(() => {
     .map(([k, v]) => [k, v == null || String(v).trim() === '' ? '—' : String(v)]);
 });
 
+// Yüklenen belgeyi indir (portaldaki ue: GET applications/double-major/file) → "farklı kaydet".
+async function download() {
+  const f = info.value?.application?.file; if (!f || downloading.value) return;
+  downloading.value = true;
+  try { const r = await apiBytes('applications/double-major/file'); if (r && await saveDocument(f.name, r.type, r.bytes)) toast(t('dm.downloaded')); }
+  catch (e: any) { Dialogs.alert({ title: t('dm.downloadFailed'), message: reason(e?.detail) || (e?.status === 403 ? t('common.forbidden') : t('dm.err.generic')), okButtonText: t('common.ok') }); }
+  finally { downloading.value = false; }
+}
 const setSame = (v: boolean) => { form.sameTime = v; delete errs.sameTime; };
 async function load() { busy.value = true; try { info.value = await api('applications/double-major', true, false); } catch {} finally { busy.value = false; } }
 async function onRefresh(e: any) { await load(); e.object.refreshing = false; }
@@ -195,6 +204,8 @@ onMounted(load);
 .choice.on { background-color: var(--acc); border-color: var(--acc); color: var(--acc-ink); font-family: "Onest-SemiBold"; }
 .err { color: var(--bad); font-size: 13; }
 .link { color: var(--acc-text); font-size: 14; }
+.out { border-width: 1; border-color: var(--line); border-radius: 12; height: 46; }
+.outt { font-family: "Onest-SemiBold"; font-size: 15; color: var(--fg); text-align: center; vertical-align: center; }
 .btn { background-color: var(--acc); border-radius: 12; height: 48; }
 .btnt { font-family: "Onest-SemiBold"; font-size: 15; color: var(--acc-ink); text-align: center; vertical-align: center; }
 </style>

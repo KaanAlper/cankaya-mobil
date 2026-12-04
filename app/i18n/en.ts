@@ -161,6 +161,10 @@ export const en: Dict = {
     yesterday: "Yesterday",
   },
   dm: {
+    download: "Download file",
+    downloadFailed: "Could not download the file",
+    downloaded: "File saved.",
+    downloading: "Downloading…",
     applied: "Your application has been received.",
     cgpa: "CGPA",
     chooseFile: "Choose file (PDF, JPG, PNG)",

@@ -66,3 +66,22 @@ export function readImageJpeg(p: Picked, maxSide = 1600, maxBytes = 2 * 1024 * 1
     return null;
   } catch { return null; }
 }
+
+/** Android'in "farklı kaydet" penceresi (ACTION_CREATE_DOCUMENT): kullanıcı yeri seçer, izin gerekmez. */
+export function saveDocument(name: string, mime: string, bytes: any): Promise<boolean> {
+  return new Promise(resolve => {
+    const act: any = Application.android.foregroundActivity || Application.android.startActivity;
+    const I = AN.content.Intent;
+    const intent = new I(I.ACTION_CREATE_DOCUMENT).addCategory(I.CATEGORY_OPENABLE).setType(mime || 'application/octet-stream').putExtra(I.EXTRA_TITLE, name);
+    const REQ_SAVE = 7312;
+    const onResult = (a: any) => {
+      if (a.requestCode !== REQ_SAVE) return;
+      Application.android.off('activityResult', onResult);
+      const uri = a.resultCode === AN.app.Activity.RESULT_OK && a.intent ? a.intent.getData() : null;
+      if (!uri) return resolve(false);
+      try { const out = act.getContentResolver().openOutputStream(uri); out.write(bytes); out.close(); resolve(true); } catch { resolve(false); }
+    };
+    Application.android.on('activityResult', onResult);
+    act.startActivityForResult(intent, REQ_SAVE);
+  });
+}

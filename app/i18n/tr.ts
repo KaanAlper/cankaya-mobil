@@ -161,6 +161,10 @@ export const tr = {
     yesterday: "Dün",
   },
   dm: {
+    download: "Dosyayı indir",
+    downloadFailed: "Dosya indirilemedi",
+    downloaded: "Dosya kaydedildi.",
+    downloading: "İndiriliyor…",
     applied: "Başvurunuz alınmıştır.",
     cgpa: "Genel not ortalaması",
     chooseFile: "Dosya seç (PDF, JPG, PNG)",

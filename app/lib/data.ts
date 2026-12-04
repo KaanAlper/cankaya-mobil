@@ -39,6 +39,14 @@ export async function post(path: string, body: any, retry = true): Promise<any> 
   return j;
 }
 
+/** İkili dosya ucu (ör. başvuru belgesi): Java bayt dizisi ve türü. Önbelleğe yazılmaz. */
+export async function apiBytes(path: string, retry = true): Promise<{ bytes: any; type: string } | null> {
+  const r = await Http.request({ url: API + path, method: 'GET', headers: { Authorization: `Bearer ${await accessToken()}` }, timeout: 30000 });
+  if (r.statusCode === 401 && retry) return apiBytes(path, false);
+  if (r.statusCode !== 200) throw { status: r.statusCode };
+  return { bytes: (r.content as any).raw.toByteArray(), type: String(r.headers?.['Content-Type'] || r.headers?.['content-type'] || '') };
+}
+
 /** Görüntü ucu (ör. photo/latest): yetkili istekle ImageSource. Önbelleğe yazılmaz. */
 export async function apiImage(path: string, retry = true): Promise<any> {
   const r = await Http.request({ url: API + path, method: 'GET', headers: { Authorization: `Bearer ${await accessToken()}` }, timeout: 20000 });
