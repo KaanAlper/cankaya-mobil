@@ -170,18 +170,19 @@ function kind(t: string) {
 const points = { type: 'FeatureCollection', features: campus.buildings.features.filter((f: any) => f.properties.title).map((f: any) => ({ type: 'Feature', properties: { title: f.properties.title, color: kind(`${f.properties.title} ${f.properties.name}`) }, geometry: { type: 'Point', coordinates: [f.properties.cx, f.properties.cy] } })) };
 function style() {
   const D = dark.value;
-  const C = D ? { bg: '#1c2f43', area: '#22384d', grass: '#213d43', road: '#5c6168', casing: '#33383e', foot: '#8a95a3', bld: '#7d90a6', text: '#f2f4f7', halo: '#1c2f43' }
-              : { bg: '#e8edf2', area: '#dde5ec', grass: '#d3e3d6', road: '#ffffff', casing: '#c3cbd3', foot: '#9aa5b1', bld: '#b7c3cf', text: '#1d2733', halo: '#e8edf2' };
+  const C = D ? { bg: '#1c2f43', area: '#22384d', urban: '#20344a', grass: '#213d43', water: '#1d4a6b', road: '#5c6168', casing: '#33383e', foot: '#8a95a3', bld: '#7d90a6', out: '#2a4058', text: '#f2f4f7', halo: '#1c2f43' }
+              : { bg: '#e8edf2', area: '#dde5ec', urban: '#e1e6ec', grass: '#d3e3d6', water: '#b9d3ec', road: '#ffffff', casing: '#c3cbd3', foot: '#9aa5b1', bld: '#b7c3cf', out: '#d4dbe3', text: '#1d2733', halo: '#e8edf2' };
   return JSON.stringify({
     version: 8, glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
     sources: { areas: { type: 'geojson', data: campus.areas }, paths: { type: 'geojson', data: campus.paths }, bld: { type: 'geojson', data: campus.buildings }, pts: { type: 'geojson', data: points } },
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': C.bg } },
-      { id: 'areas', type: 'fill', source: 'areas', paint: { 'fill-color': ['match', ['get', 'kind'], 'grass', C.grass, 'forest', C.grass, C.area] } },
+      { id: 'areas', type: 'fill', source: 'areas', paint: { 'fill-color': ['match', ['get', 'kind'], 'grass', C.grass, 'forest', C.grass, 'urban', C.urban, 'water', C.water, C.area] } },
       { id: 'foot', type: 'line', source: 'paths', filter: ['==', ['get', 'kind'], 'foot'], paint: { 'line-color': C.foot, 'line-width': 1, 'line-dasharray': [1.5, 1.5] } },
       { id: 'casing', type: 'line', source: 'paths', filter: ['==', ['get', 'kind'], 'road'], paint: { 'line-color': C.casing, 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 4, 19, 16] }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
       { id: 'road', type: 'line', source: 'paths', filter: ['==', ['get', 'kind'], 'road'], paint: { 'line-color': C.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 2.5, 19, 12] }, layout: { 'line-cap': 'round', 'line-join': 'round' } },
-      { id: 'bld', type: 'fill', source: 'bld', paint: { 'fill-color': C.bld, 'fill-opacity': D ? 0.45 : 0.8 } },
+      { id: 'out', type: 'fill', source: 'bld', filter: ['has', 'outside'], paint: { 'fill-color': C.out } },
+      { id: 'bld', type: 'fill', source: 'bld', filter: ['!', ['has', 'outside']], paint: { 'fill-color': C.bld, 'fill-opacity': D ? 0.45 : 0.8 } },
       { id: 'sel', type: 'fill', source: 'bld', filter: ['==', ['get', 'title'], sel || '__yok__'], paint: { 'fill-color': '#FFC20E', 'fill-opacity': 0.85 } },
       { id: 'dot', type: 'circle', source: 'pts', paint: { 'circle-radius': 8, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } },
       { id: 'label', type: 'symbol', source: 'pts', layout: { 'text-field': ['get', 'title'], 'text-font': ['Open Sans Semibold'], 'text-size': 13, 'text-anchor': 'left', 'text-offset': [1.1, 0], 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': C.text, 'text-halo-color': C.halo, 'text-halo-width': 1.5 } },
@@ -189,25 +190,25 @@ function style() {
   });
 }
 
-// İlk görünüm kampüsü ekranı kaplayacak kadar yakın; bu aynı zamanda en uzak görünüm.
-// Web Mercator: dünya genişliği 512·2^z dp. "Kaplama" zoom'u iki eksenden büyük olanıdır.
-// Harita merkezi, ekran kampüs dışına taşmayacak iç kutuda tutulur.
+// İlk görünüm: kampüs ekrana sığar (bu aynı zamanda en uzak görünüm); ekranın kalanını çevre haritası doldurur.
+// Harita merkezi, ekran çevre verisinin (campus.extent) dışına taşmayacak iç kutuda tutulur.
+// Web Mercator: dünya genişliği 512·2^z dp.
 let mapView: any = null;
+const mx = (lon: number) => (lon + 180) / 360;
+const my = (lat: number) => { const r = (lat * Math.PI) / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2; };
+const unY = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
 function fit() {
   const nm = map?.native; const size = mapView?.getActualSize(); if (!nm || !size?.width) return;
-  const [w, s, e, n] = campus.bounds;
-  const mx = (lon: number) => (lon + 180) / 360;
-  const my = (lat: number) => { const r = (lat * Math.PI) / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2; };
-  const lat = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI;
-  const x0 = mx(w), x1 = mx(e), y0 = my(n), y1 = my(s); // y aşağı doğru artar
-  const z = Math.log2(Math.max(size.width / ((x1 - x0) * 512), size.height / ((y1 - y0) * 512)));
-  const vw = size.width / (512 * 2 ** z) / 2, vh = size.height / (512 * 2 ** z) / 2; // ekranın yarı açıklığı
-  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const ix0 = Math.min(cx, x0 + vw), ix1 = Math.max(cx, x1 - vw), iy0 = Math.min(cy, y0 + vh), iy1 = Math.max(cy, y1 - vh);
+  const [w, s, e, n] = campus.bounds; const [W, S, E, N] = campus.extent || campus.bounds;
+  const pad = 24; // dp, kampüs kenarında boşluk
+  const z = Math.log2(Math.min((size.width - 2 * pad) / ((mx(e) - mx(w)) * 512), (size.height - 2 * pad) / ((my(s) - my(n)) * 512)));
+  const hw = size.width / (512 * 2 ** z) / 2, hh = size.height / (512 * 2 ** z) / 2; // ekranın yarı açıklığı
+  const cx = (mx(w) + mx(e)) / 2, cy = (my(n) + my(s)) / 2;
+  const X0 = mx(W) + hw, X1 = mx(E) - hw, Y0 = my(N) + hh, Y1 = my(S) - hh; // iç kutu (y aşağı artar)
   const G = (globalThis as any).org.maplibre.android;
   nm.setMinZoomPreference(z);
-  nm.setLatLngBoundsForCameraTarget(G.geometry.LatLngBounds.from(lat(iy0), ix1 * 360 - 180, lat(iy1), ix0 * 360 - 180));
-  nm.moveCamera(G.camera.CameraUpdateFactory.newLatLngZoom(new G.geometry.LatLng(lat(cy), cx * 360 - 180), z));
+  nm.setLatLngBoundsForCameraTarget(G.geometry.LatLngBounds.from(unY(Math.min(Y0, cy)), Math.max(X1, cx) * 360 - 180, unY(Math.max(Y1, cy)), Math.min(X0, cx) * 360 - 180));
+  nm.moveCamera(G.camera.CameraUpdateFactory.newLatLngZoom(new G.geometry.LatLng(unY(cy), cx * 360 - 180), z));
 }
 function onReady(args: any) {
   mapView = args.object; map = args.object.getMap(); map.setStyle(style()); setTimeout(fit, 300);
@@ -218,7 +219,7 @@ function onReady(args: any) {
   const layers = (Array as any).create((globalThis as any).java.lang.String, 3); layers[0] = 'bld'; layers[1] = 'dot'; layers[2] = 'label';
   map.native.addOnMapClickListener(new N({ onMapClick(ll: any) {
     const fs = map.native.queryRenderedFeatures(map.native.getProjection().toScreenLocation(ll), layers);
-    for (let i = 0; i < fs.size(); i++) { const f = fs.get(i); if (f.hasProperty('title')) { openBuilding(String(f.getStringProperty('title'))); return true; } }
+    for (let i = 0; i < fs.size(); i++) { const f = fs.get(i); const ti = f.hasProperty('title') ? String(f.getStringProperty('title')) : ''; if (ti) { openBuilding(ti); return true; } }
     return false;
   } }));
   refreshRooms();
@@ -238,11 +239,12 @@ function openBuilding(title: string, room: string | null = null) {
 }
 // Derslik → bina: yalnız adın açıkça gösterdiği eşlemeler. "B-08", "MA10", "LB05", "HC-4": ilk harf bina kodu;
 // "Hazırlık Okulu 101": Hazırlık Okulu; "Mimarlık …": B Blok (Mimarlık Fakültesi); "Hukuk …": A Blok (Hukuk Fakültesi).
-// Belirsizler ("NA01" — haritada N Blok yok, "Haz. Ek Bina", "Amfi-2") bir binaya bağlanmaz.
+// "Amfi-2": H Blok (Ortak Alan, 1. kat). "Haz. Ek Bina" bir binaya bağlanmaz (yeri bilinmiyor).
 function roomBuilding(room: string): { code?: string; title?: string } | null {
   const r = room.trim().toLocaleUpperCase('tr');
   const m = r.match(/^([A-ZÇĞİÖŞÜ])[A-ZÇĞİÖŞÜ]?[\s-]?\d/);
-  if (m && CODES.has(m[1])) return { code: m[1] };
+  if (m && (CODES.has(m[1]) || m[1] === 'N')) return { code: m[1] }; // N Blok (EE) haritada henüz yok: etiket var, odak yok
+  if (/^AMFİ/.test(r)) return { code: 'H' }; // amfiler Ortak Alan (H Blok) 1. katta
   if (/^HAZIRLIK OKULU/.test(r)) return { title: 'Hazırlık Okulu' };
   if (/MİMARLIK/.test(r)) return { code: 'B' };
   if (/HUKUK/.test(r)) return { code: 'A' };
