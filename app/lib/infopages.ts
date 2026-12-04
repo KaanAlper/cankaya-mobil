@@ -62,15 +62,6 @@ export const PAGES: Record<string, Page> = {
     build: j => [{ rows: ([['kvkk_genel', 'info.approvals.general'], ['yoksis', 'info.approvals.yoksis'], ['onay_1', 'info.approvals.remote'], ['onay_2', 'info.approvals.consent']] as [string, string][])
       .map(([k, l]) => ({ t: t(l), s: j[k]?.approved_at ? t('info.approvals.on', { date: `${d(j[k].approved_at)} ${j[k].approved_at.slice(11, 16)}` }) : '', v: j[k]?.approved ? t('info.approvals.approved') : t('info.approvals.notApproved') })) }],
   },
-  'more.vehicle': {
-    endpoint: 'vehicle',
-    build: j => [
-      { h: t('info.vehicle.plates'), rows: j.plates.map((p: any) => ({ t: p.plate || String(p), s: p.status || '' })), empty: t('info.vehicle.noPlates') },
-      { h: t('info.vehicle.stickers'), rows: j.stickers.map((s: any) => ({ t: s.plate || t('info.vehicle.request'), s: s.status || '' })), empty: t('info.vehicle.noStickers') },
-      { h: t('info.vehicle.penalties'), rows: j.penalties.map((p: any) => ({ t: p.description || t('info.vehicle.penalty'), s: p.date ? d(p.date) : '' })), empty: t('info.vehicle.noPenalties') },
-    ],
-    note: 'info.vehicle.note',
-  },
   'more.events': {
     endpoint: 'events',
     build: j => [{ h: t('info.events.mine'), rows: [['requests', 'info.events.requests'], ['evaluations', 'info.events.evaluations'], ['cancels', 'info.events.cancels'], ['stands', 'info.events.stands'], ['tours', 'info.events.tours']].map(([k, l]) => ({ t: t(l), v: String(j[k]?.length ?? 0) })) }],

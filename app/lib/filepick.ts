@@ -39,3 +39,30 @@ export function readBase64(p: Picked, maxBytes: number): string | null {
   } finally { input.close(); }
   return AN.util.Base64.encodeToString(out.toByteArray(), 2);
 }
+
+/** Portaldaki ImageField ile aynı: uzun kenar en çok 1600 px, beyaz zemin, JPEG kalite 0.85→0.75→0.60→0.45
+ *  ile 2 MB altına inene dek sıkıştırılır; EXIF yönü uygulanır. Sonuç base64 (null: okunamadı / küçültülemedi). */
+export function readImageJpeg(p: Picked, maxSide = 1600, maxBytes = 2 * 1024 * 1024): string | null {
+  const act: any = Application.android.foregroundActivity || Application.android.startActivity;
+  const cr = act.getContentResolver();
+  try {
+    let src = AN.graphics.BitmapFactory.decodeStream(cr.openInputStream(p.uri)); if (!src) return null;
+    // EXIF yönü (telefon fotoğrafları çoğu zaman yan kaydedilir)
+    try {
+      const ex = new AN.media.ExifInterface(cr.openInputStream(p.uri));
+      const o = ex.getAttributeInt('Orientation', 1); const deg = o === 6 ? 90 : o === 3 ? 180 : o === 8 ? 270 : 0;
+      if (deg) { const m = new AN.graphics.Matrix(); m.postRotate(deg); src = AN.graphics.Bitmap.createBitmap(src, 0, 0, src.getWidth(), src.getHeight(), m, true); }
+    } catch { /* EXIF yok */ }
+    const w = src.getWidth(), h = src.getHeight(); const r = Math.min(1, maxSide / Math.max(w, h));
+    const tw = Math.max(1, Math.round(w * r)), th = Math.max(1, Math.round(h * r));
+    const out = AN.graphics.Bitmap.createBitmap(tw, th, AN.graphics.Bitmap.Config.ARGB_8888);
+    const cv = new AN.graphics.Canvas(out); cv.drawColor(AN.graphics.Color.WHITE);
+    cv.drawBitmap(AN.graphics.Bitmap.createScaledBitmap(src, tw, th, true), 0, 0, null);
+    for (const q of [85, 75, 60, 45]) {
+      const bos = new JV.io.ByteArrayOutputStream();
+      out.compress(AN.graphics.Bitmap.CompressFormat.JPEG, q, bos);
+      if (bos.size() <= maxBytes) return AN.util.Base64.encodeToString(bos.toByteArray(), 2);
+    }
+    return null;
+  } catch { return null; }
+}

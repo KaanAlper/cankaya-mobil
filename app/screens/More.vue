@@ -29,6 +29,7 @@ import MenuPage from './pages/MenuPage.vue';
 import HealthPage from './pages/HealthPage.vue';
 import DoubleMajorPage from './pages/DoubleMajorPage.vue';
 import HelpdeskPage from './pages/HelpdeskPage.vue';
+import VehiclePage from './pages/VehiclePage.vue';
 import { PAGES } from '../lib/infopages';
 import Calendar from './pages/Calendar.vue';
 import Announcements from './pages/Announcements.vue';
@@ -45,7 +46,7 @@ type Item = [string, any?];
 const GROUPS: [string, Item[]][] = [
   ['more.group.campus', [['more.campusMap', CampusMap], ['menu.title', MenuPage]]],
   ['more.group.academic', [['calendar.title', Calendar], ['announcements.title', Announcements], ['more.officeRecords'], ['more.prepResults'], ['more.advisor']]],
-  ['more.group.applications', [['more.healthAppointments', HealthPage], ['more.doubleMajor', DoubleMajorPage], ['more.events'], ['more.vehicle'], ['more.discharge']]],
+  ['more.group.applications', [['more.healthAppointments', HealthPage], ['more.doubleMajor', DoubleMajorPage], ['more.events'], ['more.vehicle', VehiclePage], ['more.discharge']]],
   ['more.group.finance', [['more.fees']]],
   ['more.group.personal', [['more.personalInfo'], ['more.healthReports'], ['more.helpdesk', HelpdeskPage], ['more.approvals']]],
   ['more.group.app', [['settings.title', Settings]]],
