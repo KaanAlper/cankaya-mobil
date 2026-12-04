@@ -35,8 +35,12 @@
         </StackLayout>
       </ScrollView>
       <GridLayout row="2" columns="*, *" class="rbar">
-        <GridLayout col="0" columns="auto, auto" class="pill" horizontalAlignment="stretch" marginRight="5" @tap="reply(false)"><Icon col="0" name="reply" :size="18" /><Label col="1" :text="t('message.reply')" class="w6" marginLeft="8" /></GridLayout>
-        <GridLayout col="1" columns="auto, auto" class="pill" marginLeft="5" @tap="forward"><Icon col="0" name="forward" :size="18" /><Label col="1" :text="t('message.forward')" class="w6" marginLeft="8" /></GridLayout>
+        <GridLayout col="0" class="pill" marginRight="5" @tap="reply(false)">
+          <StackLayout orientation="horizontal" horizontalAlignment="center" verticalAlignment="center"><Icon name="reply" :size="18" verticalAlignment="center" /><Label :text="t('message.reply')" class="w6" marginLeft="8" verticalAlignment="center" /></StackLayout>
+        </GridLayout>
+        <GridLayout col="1" class="pill" marginLeft="5" @tap="forward">
+          <StackLayout orientation="horizontal" horizontalAlignment="center" verticalAlignment="center"><Icon name="forward" :size="18" verticalAlignment="center" /><Label :text="t('message.forward')" class="w6" marginLeft="8" verticalAlignment="center" /></StackLayout>
+        </GridLayout>
       </GridLayout>
     </GridLayout>
   </Page>
@@ -76,6 +80,5 @@ function forward() { const s = m.value.subject || ''; $navigateTo(Compose, { pro
 .mb { border-top-width: 1; border-color: var(--line); margin-top: 14; padding-top: 14; }
 .body { font-size: 15; line-height: 4; color: var(--fg); }
 .rbar { padding: 10 16 14 16; background-color: var(--bg); }
-.pill { height: 52; border-radius: 26; background-color: var(--sunken); horizontal-align: stretch; padding: 0 0 0 0; }
-.pill > * { vertical-align: center; }
+.pill { height: 52; border-radius: 26; background-color: var(--sunken); }
 </style>
