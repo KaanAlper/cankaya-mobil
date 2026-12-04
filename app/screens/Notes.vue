@@ -28,10 +28,6 @@
             <GridLayout class="btrack"><StackLayout class="bfill" horizontalAlignment="left" :width="`${((rk.mevcut - rk.sira + 1) / rk.mevcut) * 100}%`" /></GridLayout>
           </StackLayout>
         </GridLayout>
-        <GridLayout columns="*, auto" marginTop="14">
-          <Label col="0" :text="t('notes.studentNo')" class="bk" fontSize="13" />
-          <Label col="1" :text="p.ogrenci_no" class="num w5" color="#f2f2f2" />
-        </GridLayout>
       </StackLayout>
 
       <Seg :options="[['donem', 'notes.thisTerm'], ['transkript', 'notes.transcript'], ['mufredat', 'notes.curriculum']]" v-model="ui.notesSeg" @change="(v, d) => slideIn(pane?.nativeView, d)" />

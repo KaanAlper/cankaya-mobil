@@ -435,7 +435,6 @@ export const en: Dict = {
     prep: "Prep",
     rank: "Class rank",
     retaken: "RETAKEN",
-    studentNo: "Student no",
     takenAs: "This term as {code}",
     termGpaShort: "GPA",
     termTotals: "Term: {credits} credits · {ects} ECTS · {points} points",

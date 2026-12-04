@@ -435,7 +435,6 @@ export const tr = {
     prep: "Hazırlık",
     rank: "Sınıf sıralaması",
     retaken: "TEKRAR ALINDI",
-    studentNo: "Öğrenci no",
     takenAs: "Bu dönem {code} ile",
     termGpaShort: "YNO",
     termTotals: "Dönem: {credits} kredi · {ects} AKTS · {points} puan",
