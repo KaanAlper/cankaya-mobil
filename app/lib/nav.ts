@@ -1,6 +1,6 @@
 // Sekmeler arası gezinme: Program'da bir derse dokununca Notlar'da o ders açılır.
 import { t } from './i18n';
-import { reactive } from 'nativescript-vue';
+import { reactive, watch } from 'nativescript-vue';
 import { Application, isAndroid, Dialogs, Frame, Utils } from '@nativescript/core';
 export const ui = reactive({ tab: 'today', progSeg: 'ders', notesSeg: 'donem', openCourse: '' as string, scrollCourse: '' as string, sheet: null as null | { kind: string; props?: any } });
 // Kısa bildirim: Android'in kendi Toast'u; hangi sayfa açık olursa olsun altta görünür.
@@ -38,6 +38,9 @@ export function openCourse(code: string) { ui.notesSeg = 'donem'; ui.openCourse 
 const closers: (() => void)[] = [];
 /** Açılan pencere kendi kapatıcısını kaydeder; geri tuşu en üsttekini kapatır. Dönen fonksiyon kaydı siler. */
 export function onBack(close: () => void) { closers.push(close); return () => { const i = closers.indexOf(close); if (i >= 0) closers.splice(i, 1); }; }
+// Sekme değişince açık kutu/menü/pencere kalmaz (hepsi onBack'e kayıtlı).
+export function closeAll() { while (closers.length) closers.pop()!(); }
+watch(() => ui.tab, closeAll);
 let asking = false;
 if (isAndroid) Application.android.on('activityBackPressed', (a: any) => {
   if (closers.length) { a.cancel = true; closers.pop()!(); return; }
