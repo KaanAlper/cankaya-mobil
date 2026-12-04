@@ -13,7 +13,7 @@ export function closeSheet() { ui.sheet = null; sheetBack?.(); sheetBack = null;
 // Bir satırın altında açılan küçük liste (ör. sınavın bütün salonları). Main.vue çizer.
 /** Açılır kutu satırı: yalnız metin (liste) ya da dokununca çalışan seçenek. */
 export type PopItem = string | { text: string; icon?: string; danger?: boolean; run: () => void; keep?: boolean; checked?: () => boolean };
-export const pop = reactive({ open: false, x: 0, top: 0, maxH: 0, above: false, title: '', items: [] as PopItem[] });
+export const pop = reactive({ open: false, right: false, x: 0, top: 0, maxH: 0, above: false, title: '', items: [] as PopItem[] });
 let popRoot: any = null, popBack: null | (() => void) = null;
 export const setPopRoot = (v: any) => { popRoot = v; };
 export function openPopover(anchor: any, title: string, items: PopItem[]) {
@@ -21,9 +21,10 @@ export function openPopover(anchor: any, title: string, items: PopItem[]) {
   const p = anchor.getLocationRelativeTo(popRoot), a = anchor.getActualSize(), r = popRoot.getActualSize();
   const below = r.height - (p.y + a.height) - 90; // alttaki sekme çubuğu payı
   pop.above = below < 220 && p.y > below;
-  // Sağ yarıdaki öğede (ör. filtre) kutu sayfanın sağ kenar boşluğuna (16) dayanır, sol yarıda öğenin sol kenarına hizalanır. Kutu 280 dp.
-  const right = p.x + a.width / 2 > r.width / 2;
-  pop.x = right ? r.width - 16 - 280 : Math.max(16, Math.min(p.x, r.width - 296));
+  // Kutu içeriği kadar geniştir. Sağ yarıdaki öğede (ör. filtre) sayfanın sağ kenar boşluğuna (16) dayanır,
+  // sol yarıda öğenin sol kenarından başlar.
+  pop.right = p.x + a.width / 2 > r.width / 2;
+  pop.x = Math.max(16, Math.min(p.x, r.width - 176));
   pop.top = pop.above ? 0 : p.y + a.height + 6;
   pop.maxH = pop.above ? p.y - 20 : below;
   pop.title = title; pop.items = items; pop.open = true;

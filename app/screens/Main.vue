@@ -27,14 +27,14 @@
       <!-- Satırın altında açılan liste (openPopover): dışına dokununca ya da geri tuşuyla kapanır. -->
       <GridLayout v-if="pop.open" row="0">
         <StackLayout @tap="closePopover" />
-        <StackLayout class="pop" horizontalAlignment="left" :verticalAlignment="pop.above ? 'bottom' : 'top'"
-          :marginLeft="pop.x" :marginTop="pop.above ? 0 : pop.top" :marginBottom="pop.above ? popRootH - pop.anchorY + 6 : 0" @loaded="popIn">
+        <StackLayout class="pop" :horizontalAlignment="pop.right ? 'right' : 'left'" :verticalAlignment="pop.above ? 'bottom' : 'top'"
+          :marginLeft="pop.right ? 16 : pop.x" :marginRight="16" :marginTop="pop.above ? 0 : pop.top" :marginBottom="pop.above ? popRootH - pop.anchorY + 6 : 0" @loaded="popIn">
           <Label :text="pop.title" class="s w6" padding="12 16 6 16" />
           <ScrollView :maxHeight="Math.max(120, pop.maxH - 50)">
             <StackLayout padding="0 0 8 0">
               <template v-for="(it, i) in pop.items" :key="i">
                 <Label v-if="typeof it === 'string'" :text="it" class="popi" textWrap="true" />
-                <GridLayout v-else columns="32, *, auto" class="popa" @tap="() => { if (!it.keep) closePopover(); it.run(); }">
+                <GridLayout v-else columns="32, auto, auto" class="popa" @tap="() => { if (!it.keep) closePopover(); it.run(); }">
                   <Icon v-if="it.icon" col="0" :name="it.icon" :size="18" :color="it.danger ? '#e5484d' : undefined" />
                   <Label col="1" :text="it.text" class="popi" padding="0" :color="it.danger ? '#e5484d' : undefined" />
                   <Label v-if="it.checked" col="2" :text="it.checked() ? '✓' : ''" class="popc" />
@@ -66,7 +66,7 @@ import { sheetIn, sheetOut, sheetPan } from '../lib/sheet';
 const sheetV = vref<any>(null), scrim = vref<any>(null);
 const dismiss = () => sheetOut(sheetV.value?.nativeView, scrim.value?.nativeView, closeSheet);
 const popRootH = vref(0);
-function popIn(e: any) { const v = e.object; v.opacity = 0; v.scaleX = 0.94; v.scaleY = 0.94; v.originX = 0; v.originY = pop.above ? 1 : 0; v.animate({ opacity: 1, scale: { x: 1, y: 1 }, duration: 140, curve: 'easeOut' }); }
+function popIn(e: any) { const v = e.object; v.opacity = 0; v.scaleX = 0.94; v.scaleY = 0.94; v.originX = pop.right ? 1 : 0; v.originY = pop.above ? 1 : 0; v.animate({ opacity: 1, scale: { x: 1, y: 1 }, duration: 140, curve: 'easeOut' }); }
 function fadeIn(e: any) { const v = e.object; v.opacity = 0; v.animate({ opacity: 1, duration: 200 }); }
 import Today from './Today.vue';
 import Mail from './Mail.vue';
@@ -84,8 +84,8 @@ const tab = computed({ get: () => ui.tab, set: v => (ui.tab = v) });
 </script>
 
 <style scoped>
-.pop { background-color: var(--surface); border-radius: 12; border-width: 1; border-color: var(--edge); width: 280; box-shadow: 0 4 14 rgba(0,0,0,0.3); }
+.pop { background-color: var(--surface); border-radius: 12; border-width: 1; border-color: var(--edge); min-width: 160; box-shadow: 0 4 14 rgba(0,0,0,0.3); }
 .popi { font-size: 15; padding: 9 16; color: var(--fg); }
 .popa { padding: 12 16; }
-.popc { font-size: 17; font-family: "Onest-SemiBold"; color: var(--acc-text); width: 24; text-align: right; }
+.popc { font-size: 17; font-family: "Onest-SemiBold"; color: var(--acc-text); width: 24; text-align: right; margin-left: 12; }
 </style>
