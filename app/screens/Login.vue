@@ -1,21 +1,24 @@
 <template>
-  <Page actionBarHidden="true" @loaded="tryBiometric">
-    <ScrollView>
+  <Page actionBarHidden="true" androidOverflowEdge="top" @loaded="onLoginLoaded">
+    <GridLayout rows="auto, *">
+      <StackLayout row="0" :height="sbH" backgroundColor="#111111" />
+      <ScrollView row="1">
       <StackLayout>
-        <StackLayout class="kovan" padding="20 20 28 20">
-          <GridLayout columns="64, *">
-            <GridLayout col="0" width="64" height="64" borderRadius="32" backgroundColor="#ffffff">
-              <Image src="~/images/cankaya_logo.png" width="54" height="54" />
+        <StackLayout class="kovan-wrap">
+          <StackLayout class="kovan" padding="20 20 28 20">
+            <GridLayout columns="64, *">
+              <GridLayout col="0" width="64" height="64" borderRadius="32" backgroundColor="#ffffff">
+                <Image src="~/images/cankaya_logo.png" width="54" height="54" />
+              </GridLayout>
+              <StackLayout col="1" marginLeft="14" verticalAlignment="center">
+                <Label :text="t('brand.line1')" class="brand" fontSize="20" />
+                <Label :text="t('brand.line2')" class="brand2" fontSize="20" />
+              </StackLayout>
             </GridLayout>
-            <StackLayout col="1" marginLeft="14" verticalAlignment="center">
-              <Label :text="t('brand.line1')" class="brand" fontSize="20" />
-              <Label :text="t('brand.line2')" class="brand2" fontSize="20" />
-            </StackLayout>
-          </GridLayout>
-          <Label :text="t('login.title')" class="hello" marginTop="28" />
-          <Label :text="t('login.subtitle')" class="date" textWrap="true" />
+            <Label :text="t('login.title')" class="hello" marginTop="28" />
+            <Label :text="t('login.subtitle')" class="date" textWrap="true" />
+          </StackLayout>
         </StackLayout>
-        <StackLayout height="4" class="stripe-acc" />
 
         <StackLayout padding="24 16">
           <Label :text="t('login.username')" class="s w6" marginBottom="6" />
@@ -33,12 +36,16 @@
         </StackLayout>
       </StackLayout>
     </ScrollView>
+    </GridLayout>
   </Page>
 </template>
 
 <script setup lang="ts">
 import { t, i18n, setLang } from '../lib/i18n';
+import { statusBarHeight, setStatusBar } from '../lib/theme';
 import { ref, $navigateTo } from 'nativescript-vue';
+const sbH = ref(statusBarHeight());
+function onLoginLoaded() { sbH.value = statusBarHeight(); setStatusBar(true, '#111111'); tryBiometric(); }
 import { passwordLogin, accessToken } from '../lib/auth';
 import { setCreds } from '../lib/creds';
 import { biometricAvailable, hasVault, vaultOpen, vaultSave, VaultError } from '../lib/vault';
@@ -120,6 +127,5 @@ async function go() {
 .err { color: var(--bad); font-size: 14; }
 .btn2 { border-width: 1; border-color: var(--line); border-radius: 14; height: 50; background-color: var(--surface); }
 .btnt2 { font-family: "Onest-SemiBold"; font-size: 15; color: var(--fg); text-align: center; vertical-align: center; }
-.stripe-acc { background-color: var(--acc); }
 .lang { font-size: 14; font-family: "Onest-Medium"; color: var(--acc-text); padding: 6 12; }
 </style>

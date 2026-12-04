@@ -1,14 +1,15 @@
 <template>
-  <Page actionBarHidden="true" @loaded="applySettings">
-    <GridLayout rows="*, auto">
+  <Page actionBarHidden="true" androidOverflowEdge="top" @loaded="onPageLoaded" @navigatedTo="syncBar" @navigatingFrom="resetBar">
+    <GridLayout rows="auto, *, auto">
+      <StackLayout row="0" :height="sbH" :backgroundColor="tab === 'today' ? '#111111' : 'transparent'" />
       <!-- Sekmeler bir kez oluşur, visibility ile gizlenir (v-show bileşende çalışmıyor): kaydırma konumu korunur. -->
-      <Today row="0" :visibility="tab === 'today' ? 'visible' : 'collapse'" />
-      <Program row="0" :visibility="tab === 'prog' ? 'visible' : 'collapse'" />
-      <Notes row="0" :visibility="tab === 'notes' ? 'visible' : 'collapse'" />
-      <Mail row="0" :visibility="tab === 'mail' ? 'visible' : 'collapse'" />
-      <More row="0" :visibility="tab === 'more' ? 'visible' : 'collapse'" />
+      <Today row="1" :visibility="tab === 'today' ? 'visible' : 'collapse'" />
+      <Program row="1" :visibility="tab === 'prog' ? 'visible' : 'collapse'" />
+      <Notes row="1" :visibility="tab === 'notes' ? 'visible' : 'collapse'" />
+      <Mail row="1" :visibility="tab === 'mail' ? 'visible' : 'collapse'" />
+      <More row="1" :visibility="tab === 'more' ? 'visible' : 'collapse'" />
 
-      <GridLayout row="1" columns="*, *, *, *, *" class="tabbar">
+      <GridLayout row="2" columns="*, *, *, *, *" class="tabbar">
         <StackLayout v-for="(tb, i) in TABS" :key="tb.id" :col="i" @tap="tab = tb.id" :accessibilityLabel="t(tb.label)" accessibilityRole="tab">
           <GridLayout class="tabic" :class="{ on: tab === tb.id }">
             <Icon :name="tb.icon" :size="21" :color="tab === tb.id ? accentInk() : dark ? '#a3a3a3' : '#666666'" />
@@ -17,14 +18,14 @@
         </StackLayout>
       </GridLayout>
       <!-- Alttan açılan pencere (İstatistik vb.): arka plan karartılır, geri tuşu ya da dokunuş kapatır. -->
-      <GridLayout v-if="ui.sheet" rowSpan="2" rows="*, auto">
+      <GridLayout v-if="ui.sheet" rowSpan="3" rows="*, auto">
         <StackLayout ref="scrim" row="0" rowSpan="2" backgroundColor="#73000000" @tap="dismiss" @loaded="fadeIn" />
         <GridLayout ref="sheetV" row="1" class="sheet" rows="auto, *" @loaded="e => sheetIn(e.object)">
           <StackLayout row="0" @pan="e => sheetPan(e, sheetV?.nativeView, scrim?.nativeView, closeSheet)" @tap="dismiss" padding="12 0 14 0"><StackLayout class="grab" /></StackLayout>
           <ScrollView row="1"><StackLayout padding="0 16 24 16"><StatsSheet v-if="ui.sheet.kind === 'stats'" v-bind="ui.sheet.props" /></StackLayout></ScrollView>
         </GridLayout>
       </GridLayout>
-      <PopHost row="0" />
+      <PopHost row="1" />
     </GridLayout>
   </Page>
 </template>
@@ -61,7 +62,7 @@ function fadeIn(e: any) { const v = e.object; v.opacity = 0; v.animate({ opacity
 import Today from './Today.vue';
 import Mail from './Mail.vue';
 import Icon from '../components/Icon.vue';
-import { dark } from '../lib/theme';
+import { dark, statusBarHeight, setStatusBar } from '../lib/theme';
 
 const TABS = [
   { id: 'today', label: 'tabs.today', icon: 'today' },
@@ -71,6 +72,16 @@ const TABS = [
   { id: 'more', label: 'tabs.more', icon: 'grid' },
 ];
 const tab = computed({ get: () => ui.tab, set: v => (ui.tab = v) });
+const sbH = vref(statusBarHeight());
+function syncBar() {
+  sbH.value = statusBarHeight();
+  if (tab.value === 'today') setStatusBar(true, '#111111');
+  else setStatusBar(dark.value, dark.value ? '#0b0b0b' : '#f4f4f2');
+}
+function resetBar() { setStatusBar(dark.value, dark.value ? '#0b0b0b' : '#f4f4f2'); }
+function onPageLoaded() { applySettings(); syncBar(); }
+watch([tab, dark], syncBar);
+onMounted(() => setTimeout(syncBar, 0));
 </script>
 
 <style scoped>

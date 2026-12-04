@@ -70,13 +70,13 @@ Page { background-color: var(--bg); }
 .tag.acc { background-color: var(--acc); color: var(--acc-ink); }
 
 /* Petekli başlık */
+.kovan-wrap { background-color: var(--acc); border-radius: 0 0 32 32; padding-bottom: 4; }
 .kovan { background-color: var(--hdr-bg); background-image: url("~/images/honeycomb.png"); background-repeat: no-repeat; background-size: cover; background-position: right top; border-radius: 0 0 32 32; }
 .kovan .brand { font-size: 16; font-family: "Onest-Bold"; color: var(--hdr-ink); }
 .kovan .brand2 { font-size: 16; font-family: "Onest-Bold"; color: var(--hdr-muted); margin-top: 3; }
 .kovan .hello { font-size: 22; color: var(--hdr-ink); margin-top: 16; }
 .kovan .date { font-size: 14; color: var(--hdr-muted); margin-top: 6; }
 .kovan .stat { font-size: 13; color: var(--hdr-muted); }
-.kovan .stripe { background-color: var(--acc); height: 4; }
 .mono { width: 40; height: 40; border-radius: 20; background-color: var(--acc); color: var(--acc-ink); font-size: 14; font-family: "Onest-Medium"; text-align: center; }
 
 /* Sekme çubuğu */

@@ -4,8 +4,8 @@
   <ScrollView>
     <StackLayout class="pb">
       <!-- Petekli başlık: cankovan HomeHeader.kt'den, selamlama "Hoş geldiniz, <ad>". -->
-      <GridLayout class="kovan" rows="auto, auto">
-        <StackLayout row="0" padding="14 12 22 20">
+      <StackLayout class="kovan-wrap">
+        <StackLayout class="kovan" padding="14 12 22 20">
           <GridLayout columns="52, *, 48" verticalAlignment="center">
             <GridLayout col="0" width="52" height="52" borderRadius="26" backgroundColor="#ffffff">
               <Image src="~/images/cankaya_logo.png" width="44" height="44" />
@@ -34,8 +34,7 @@
             </Label>
           </GridLayout>
         </StackLayout>
-        <StackLayout row="1" class="stripe" />
-      </GridLayout>
+      </StackLayout>
 
       <StackLayout class="gutter">
         <!-- Şimdi / sıradaki / bitti -->
